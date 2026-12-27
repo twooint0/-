@@ -361,5 +361,19 @@ window.addEventListener('DOMContentLoaded', function(){
   if (bar && ft) bar.appendChild(ft);
 });
 </script>
+<script id="tk-hide-news-cat">
+(function(){
+  function hideNews(){
+    document.querySelectorAll('#cats button, .cat-btn, button').forEach(function(b){
+      if(b.textContent && b.textContent.indexOf('뉴스 에딧') !== -1){
+        b.style.display = 'none';
+      }
+    });
+  }
+  hideNews();
+  window.addEventListener('load', hideNews);
+  setTimeout(hideNews, 120);
+})();
+</script>
 </body>
 </html>
