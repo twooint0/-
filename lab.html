@@ -1316,6 +1316,7 @@ if (ccAmtTopEl) {
 function enhanceEditableSliders() {
   document.querySelectorAll('input[type="range"]').forEach(rng => {
     if (rng.dataset.numBound) return;
+    if (rng.id === "dotSize") return;
     rng.dataset.numBound = "1";
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;";
