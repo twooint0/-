@@ -227,6 +227,10 @@
         <button class="pill" data-mode="difference">반전 블렌드</button>
         <button class="pill" data-mode="off">숨기기</button>
       </div>
+      <div class="pills" id="emojiModePills">
+        <button class="pill active" data-emflat="1">🖤 이모지도 글자처럼 통일</button>
+        <button class="pill" data-emflat="0">🎨 이모지 원래 컬러 유지</button>
+      </div>
       <div>
         <label class="f">타이틀 · 도형 색상</label>
         <div class="swatches" data-target="fg">
@@ -360,7 +364,7 @@ const st = {
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
   cc: "blush", ccAmt: 70,
   text: "T  TS", mode: "solid", fgColor: "#151218", fgAlpha: 90,
-  fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0,
+  fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
   shape: "star5", shapeSize: 105, shapeRot: -12, shapeX: -8, shapeY: 2,
   font: FONTS[1], photo: null
 };
@@ -495,8 +499,16 @@ function drawShape(c, type, r) {
   }
 }
 
+function splitGraphemes(text) {
+  if (!text) return [];
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(s => s.segment);
+  }
+  return Array.from(text);
+}
+
 function drawSpaced(c, text, track, isStroke) {
-  const chars = Array.from(text || "");
+  const chars = splitGraphemes(text);
   if (!chars.length) return;
   const widths = chars.map(ch => c.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * track;
@@ -515,34 +527,57 @@ function buildTitleLayer() {
   const minS = Math.min(st.w, st.h);
   const px = Math.round(minS * 0.56 * (st.fontSize / 100) * (st.font.scale || 1));
 
-  const paint = (t, isStroke) => {
+  // Render raw content (text + emojis + shape) onto mask canvas first
+  const raw = document.createElement("canvas"); raw.width = st.w; raw.height = st.h;
+  const rc = raw.getContext("2d");
+  const drawAll = (t) => {
     if (st.shape !== "none") {
       t.save();
       t.translate(st.w / 2 + (st.shapeX / 100) * st.w, st.h / 2 + (st.shapeY / 100) * st.h);
       t.rotate((st.shapeRot * Math.PI) / 180);
       drawShape(t, st.shape, minS * 0.3 * (st.shapeSize / 100));
-      isStroke ? t.stroke() : t.fill();
+      t.fill();
       t.restore();
     }
     t.save();
     t.translate(st.w / 2, st.h / 2 + px * 0.04);
     t.transform(st.sx, 0, Math.tan((st.skew * Math.PI) / 180), 1, 0, 0);
-    t.font = `${st.font.italic ? "italic " : ""}900 ${px}px "${st.font.name}", Impact, sans-serif`;
+    t.font = `${st.font.italic ? "italic " : ""}900 ${px}px "${st.font.name}", Impact, "Apple Color Emoji", sans-serif`;
     t.textAlign = "center"; t.textBaseline = "middle";
-    drawSpaced(t, st.text, st.track * (minS / 720), isStroke);
+    drawSpaced(t, st.text, st.track * (minS / 720), false);
     t.restore();
   };
+  rc.fillStyle = st.fgColor;
+  drawAll(rc);
+
+  // Build flat single-color silhouette mask (turns ALL emojis into flat solid letter-matching shapes!)
+  const flat = document.createElement("canvas"); flat.width = st.w; flat.height = st.h;
+  const fc = flat.getContext("2d");
+  fc.drawImage(raw, 0, 0);
+  fc.globalCompositeOperation = "source-in";
+  fc.fillStyle = st.fgColor;
+  fc.fillRect(0, 0, st.w, st.h);
+  fc.globalCompositeOperation = "source-over";
 
   if (st.mode === "cutout") {
     c.fillStyle = st.fgColor; c.fillRect(0, 0, st.w, st.h);
     c.globalCompositeOperation = "destination-out";
-    paint(c, false);
+    c.drawImage(flat, 0, 0);
     c.globalCompositeOperation = "source-over";
   } else if (st.mode === "outline") {
-    c.strokeStyle = st.fgColor; c.lineWidth = st.strokeW; c.lineJoin = "round";
-    paint(c, true);
+    // True silhouette outline that works on BOTH letters AND emojis!
+    const r = Math.max(2, st.strokeW / 2);
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const a = (Math.PI * 2 * i) / steps;
+      c.drawImage(flat, Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.globalCompositeOperation = "destination-out";
+    c.drawImage(flat, 0, 0);
+    c.globalCompositeOperation = "source-over";
   } else {
-    c.fillStyle = st.fgColor; paint(c, false);
+    // solid or difference: flat silhouette makes emoji match letters 100%, or keep original color if toggled
+    c.drawImage(st.emFlat ? flat : raw, 0, 0);
   }
   return oc;
 }
@@ -611,6 +646,7 @@ function pills(id, fn) {
 pills("dotPills", b => st.dot = b.dataset.dot);
 pills("ccPills", b => { st.cc = b.dataset.cc; document.getElementById("ccDesc").textContent = CC[st.cc].desc; });
 pills("modePills", b => st.mode = b.dataset.mode);
+pills("emojiModePills", b => st.emFlat = b.dataset.emflat === "1");
 pills("txPills", b => { st.sx = +b.dataset.sx; st.skew = +b.dataset.skew; });
 pills("shapePills", b => st.shape = b.dataset.shape);
 pills("ratioPills", b => { st.w = +b.dataset.w; st.h = +b.dataset.h; st.ratioLb = b.dataset.lb; });
