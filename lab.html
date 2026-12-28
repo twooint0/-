@@ -1070,34 +1070,93 @@ rng("pZoom", "vPZoom", "pZoom", "%");
 rng("pX", "vPX", "pX", "%");
 rng("pY", "vPY", "pY", "%");
 
-function doOffDot() {
-  st.dot = "none";
-  document.querySelectorAll("#dotPills .pill").forEach(b => b.classList.toggle("active", b.dataset.dot === "none"));
+let savedSnap = { dot: "halftone", cc: null, mode: "solid", hud: "cam" };
+function syncQuickToggleUI() {
+  const dOff = st.dot === "none";
+  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fVg === 0;
+  const tOff = st.mode === "off";
+  const hOff = st.hud === "none";
+  const bD = document.getElementById("offDotBtn");
+  const bC = document.getElementById("offCcBtn");
+  const bT = document.getElementById("offTitleBtn");
+  const bH = document.getElementById("offHudBtn");
+  const bA = document.getElementById("resetAllBtn");
+  bD.textContent = dOff ? "● 도트 켜기" : "● 도트 끄기"; bD.classList.toggle("active", dOff);
+  bC.textContent = cOff ? "🎨 색감 켜기" : "🎨 색감 끄기"; bC.classList.toggle("active", cOff);
+  bT.textContent = tOff ? "✨ 글자 켜기" : "✨ 글자 끄기"; bT.classList.toggle("active", tOff);
+  bH.textContent = hOff ? "📹 자막/CAM 켜기" : "📹 자막/CAM 끄기"; bH.classList.toggle("active", hOff);
+  const allOff = dOff && cOff && tOff && hOff;
+  bA.textContent = allOff ? "🔄 전체 복구" : "🔄 전체 끄기";
 }
-function doOffCc() {
-  st.cc = "none"; st.cc2 = "none"; st.ccAmt = 0; st.cc2Amt = 0;
-  st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fVg = 0;
-  document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === "none"));
-  document.getElementById("cc2Sel").value = "none";
-  document.getElementById("ccAmt").value = 0; document.getElementById("vCcAmt").textContent = "0%";
-  document.getElementById("cc2Amt").value = 0; document.getElementById("vCc2Amt").textContent = "0%";
+function doToggleDot() {
+  if (st.dot !== "none") {
+    savedSnap.dot = st.dot;
+    st.dot = "none";
+  } else {
+    st.dot = savedSnap.dot || "halftone";
+  }
+  document.querySelectorAll("#dotPills .pill").forEach(b => b.classList.toggle("active", b.dataset.dot === st.dot));
+  syncQuickToggleUI();
+}
+function doToggleCc() {
+  const isOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fVg === 0;
+  if (!isOff) {
+    savedSnap.cc = { cc: st.cc, cc2: st.cc2, ccAmt: st.ccAmt, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fVg: st.fVg };
+    st.cc = "none"; st.cc2 = "none"; st.ccAmt = 0; st.cc2Amt = 0;
+    st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fVg = 0;
+  } else {
+    const p = savedSnap.cc || { cc: "blush", cc2: "none", ccAmt: 70, cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 106, fCo: 95, fSa: 118, fSe: 0, fHu: 0, fGr: 0, fBl: 12, fVg: 0 };
+    Object.assign(st, p);
+  }
+  document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === st.cc));
+  document.getElementById("cc2Sel").value = st.cc2;
+  document.getElementById("ccAmt").value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%";
+  document.getElementById("cc2Amt").value = st.cc2Amt; document.getElementById("vCc2Amt").textContent = st.cc2Amt + "%";
+  document.getElementById("ccTintColor").value = st.ccTintColor || "#ff70b8";
   syncFilterSliders();
-  document.getElementById("ccDesc").textContent = CC.none.desc;
+  document.getElementById("ccDesc").textContent = (CC[st.cc] || CC.none).desc;
+  syncQuickToggleUI();
 }
-function doOffTitle() {
-  st.mode = "off";
-  document.querySelectorAll("#modePills .pill").forEach(b => b.classList.toggle("active", b.dataset.mode === "off"));
+function doToggleTitle() {
+  if (st.mode !== "off") {
+    savedSnap.mode = st.mode;
+    st.mode = "off";
+  } else {
+    st.mode = savedSnap.mode || "solid";
+  }
+  document.querySelectorAll("#modePills .pill").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
+  syncQuickToggleUI();
 }
-function doOffHud() {
-  st.hud = "none";
-  document.querySelectorAll("#hudPills .pill").forEach(b => b.classList.toggle("active", b.dataset.hud === "none"));
-  document.getElementById("sumHud").textContent = "끄기";
+function doToggleHud() {
+  if (st.hud !== "none") {
+    savedSnap.hud = st.hud;
+    st.hud = "none";
+  } else {
+    st.hud = savedSnap.hud || "cam";
+  }
+  const lb = { none: "끄기", cam: "1987 CAM", sub: "청춘 자막", both: "둘 다" };
+  document.querySelectorAll("#hudPills .pill").forEach(b => b.classList.toggle("active", b.dataset.hud === st.hud));
+  document.getElementById("sumHud").textContent = lb[st.hud] || "끄기";
+  syncQuickToggleUI();
 }
-document.getElementById("offDotBtn").onclick = () => { doOffDot(); draw(); };
-document.getElementById("offCcBtn").onclick = () => { doOffCc(); draw(); };
-document.getElementById("offTitleBtn").onclick = () => { doOffTitle(); draw(); };
-document.getElementById("offHudBtn").onclick = () => { doOffHud(); draw(); };
-document.getElementById("resetAllBtn").onclick = () => { doOffDot(); doOffCc(); doOffTitle(); doOffHud(); draw(); };
+document.getElementById("offDotBtn").onclick = () => { doToggleDot(); draw(); };
+document.getElementById("offCcBtn").onclick = () => { doToggleCc(); draw(); };
+document.getElementById("offTitleBtn").onclick = () => { doToggleTitle(); draw(); };
+document.getElementById("offHudBtn").onclick = () => { doToggleHud(); draw(); };
+document.getElementById("resetAllBtn").onclick = () => {
+  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fVg === 0;
+  const allOff = st.dot === "none" && cOff && st.mode === "off" && st.hud === "none";
+  if (!allOff) {
+    if (st.dot !== "none") doToggleDot();
+    if (!cOff) doToggleCc();
+    if (st.mode !== "off") doToggleTitle();
+    if (st.hud !== "none") doToggleHud();
+  } else {
+    doToggleDot(); doToggleCc(); doToggleTitle(); doToggleHud();
+  }
+  draw();
+};
+syncQuickToggleUI();
 
 renderFonts();
 renderCustomPresets();
