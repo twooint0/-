@@ -224,43 +224,43 @@
       <span class="meta"><span id="sumCc">Soft Blush · 70%</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
-      <div id="ccPills" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="grid2" style="align-items:end;background:#f7f8fc;padding:10px;border-radius:12px;border:1px solid #e6e9f2;">
         <div>
-          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">✨ 뽀샤시 · 몽환 (Soft / Glow)</div>
-          <div class="pills">
-            <button class="pill active" data-cc="blush">💗 Soft Blush</button>
-            <button class="pill" data-cc="angel">✨ 뽀샤시 엔젤</button>
-            <button class="pill" data-cc="milky">🤍 Milky Soft</button>
-            <button class="pill" data-cc="midsummer">🌙 한여름 밤 안개</button>
-            <button class="pill" data-cc="frost">🫧 Soft Frost</button>
-          </div>
+          <label class="f" style="color:#d63384;">필터 1 (메인)</label>
+          <select id="cc1Sel">
+            <option value="none">원본 (사용 안 함)</option>
+            <optgroup label="✨ 뽀샤시 · 몽환">
+              <option value="blush" selected>💗 Soft Blush</option>
+              <option value="angel">✨ 뽀샤시 엔젤</option>
+              <option value="milky">🤍 Milky Soft</option>
+              <option value="midsummer">🌙 한여름 밤 안개</option>
+              <option value="frost">🫧 Soft Frost</option>
+            </optgroup>
+            <optgroup label="🎬 진한 · 딥 시네마">
+              <option value="teal">🎬 Teal &amp; Orange</option>
+              <option value="cherry">🍒 Cherry Velvet</option>
+              <option value="grunge">💿 Y2K Grunge Blue</option>
+              <option value="espresso">☕ Espresso Film</option>
+              <option value="noir">🖤 High-Contrast Noir</option>
+            </optgroup>
+            <optgroup label="🎞️ 필름 · 레트로">
+              <option value="youth">🌿 청춘 일본 필름</option>
+              <option value="cam87">📹 1987 캠코더</option>
+              <option value="digicam">📸 디카 플래시</option>
+              <option value="nostalgic">🌅 Nostalgic Glow</option>
+              <option value="candy">🍭 Candy Glow</option>
+              <option value="bw">◻️ 흑백 망점</option>
+            </optgroup>
+          </select>
         </div>
         <div>
-          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">🎬 진한 · 딥 시네마 (Deep / Rich)</div>
-          <div class="pills">
-            <button class="pill" data-cc="teal">🎬 Teal &amp; Orange</button>
-            <button class="pill" data-cc="cherry">🍒 Cherry Velvet</button>
-            <button class="pill" data-cc="grunge">💿 Y2K Grunge Blue</button>
-            <button class="pill" data-cc="espresso">☕ Espresso Film</button>
-            <button class="pill" data-cc="noir">🖤 High-Contrast Noir</button>
-          </div>
-        </div>
-        <div>
-          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">🎞️ 필름 · 레트로 · 기타 (Film / Vintage)</div>
-          <div class="pills">
-            <button class="pill" data-cc="youth">🌿 청춘 일본 필름</button>
-            <button class="pill" data-cc="cam87">📹 1987 캠코더</button>
-            <button class="pill" data-cc="digicam">📸 디카 플래시</button>
-            <button class="pill" data-cc="nostalgic">🌅 Nostalgic Glow</button>
-            <button class="pill" data-cc="candy">🍭 Candy Glow</button>
-            <button class="pill" data-cc="bw">◻️ 흑백 망점</button>
-            <button class="pill" data-cc="none">원본</button>
-          </div>
+          <label class="f">필터 1 투명도 <span class="val" id="vCcAmtTop">70%</span></label>
+          <input id="ccAmtTop" type="range" min="0" max="100" value="70" />
         </div>
       </div>
-      <div class="grid2" style="align-items:end;">
+      <div class="grid2" style="align-items:end;background:#f7f8fc;padding:10px;border-radius:12px;border:1px solid #e6e9f2;">
         <div>
-          <label class="f">덧입힐 필터 2 (섞기)</label>
+          <label class="f" style="color:#4a6cf7;">필터 2 (덧입히기)</label>
           <select id="cc2Sel">
             <option value="none">사용 안 함</option>
             <optgroup label="✨ 뽀샤시 · 몽환">
@@ -1228,6 +1228,10 @@ function doToggleCc() {
     Object.assign(st, p);
   }
   document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === st.cc));
+  const c1El = document.getElementById("cc1Sel");
+  if (c1El) c1El.value = st.cc;
+  const c1Top = document.getElementById("ccAmtTop");
+  if (c1Top) { c1Top.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
   document.getElementById("cc2Sel").value = st.cc2;
   document.getElementById("ccAmt").value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%";
   document.getElementById("cc2Amt").value = st.cc2Amt; document.getElementById("vCc2Amt").textContent = st.cc2Amt + "%";
@@ -1276,6 +1280,73 @@ document.getElementById("resetAllBtn").onclick = () => {
   draw();
 };
 syncQuickToggleUI();
+
+// Wire clean Filter 1 dropdown + top opacity slider
+const cc1SelEl = document.getElementById("cc1Sel");
+if (cc1SelEl) {
+  cc1SelEl.onchange = () => {
+    st.cc = cc1SelEl.value;
+    const r = CC[st.cc] || CC.none;
+    if (st.cc === "none") st.ccAmt = 0;
+    else if (st.ccAmt === 0) st.ccAmt = 70;
+    st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
+    st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
+    const amtEl = document.getElementById("ccAmt");
+    const topEl = document.getElementById("ccAmtTop");
+    if (amtEl) { amtEl.value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%"; }
+    if (topEl) { topEl.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
+    document.getElementById("ccDesc").textContent = r.desc;
+    syncFilterSliders();
+    syncQuickToggleUI();
+    draw();
+  };
+}
+const ccAmtTopEl = document.getElementById("ccAmtTop");
+if (ccAmtTopEl) {
+  ccAmtTopEl.oninput = () => {
+    st.ccAmt = +ccAmtTopEl.value;
+    document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%";
+    const amtEl = document.getElementById("ccAmt");
+    if (amtEl) { amtEl.value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%"; }
+    syncQuickToggleUI();
+    draw();
+  };
+}
+
+// Auto-attach bidirectional editable numeric inputs beside every range slider!
+function enhanceEditableSliders() {
+  document.querySelectorAll('input[type="range"]').forEach(rng => {
+    if (rng.dataset.numBound) return;
+    rng.dataset.numBound = "1";
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;";
+    const num = document.createElement("input");
+    num.type = "number";
+    num.min = rng.min || "0";
+    num.max = rng.max || "100";
+    num.step = rng.step || "1";
+    num.value = rng.value;
+    num.style.cssText = "width:54px;flex:0 0 54px;padding:4px;border:1px solid #d7dce8;border-radius:8px;font-size:12px;font-weight:700;text-align:center;color:#222;background:#fff;";
+    rng.style.flex = "1";
+    rng.parentNode.insertBefore(wrap, rng);
+    wrap.appendChild(rng);
+    wrap.appendChild(num);
+    rng.addEventListener("input", () => { num.value = rng.value; });
+    num.addEventListener("input", () => {
+      let v = parseFloat(num.value);
+      if (isNaN(v)) return;
+      const mn = parseFloat(num.min), mx = parseFloat(num.max);
+      if (v < mn) v = mn;
+      if (v > mx) v = mx;
+      rng.value = v;
+      rng.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    setInterval(() => {
+      if (document.activeElement !== num && num.value !== rng.value) num.value = rng.value;
+    }, 350);
+  });
+}
+enhanceEditableSliders();
 
 renderFonts();
 renderCustomPresets();
