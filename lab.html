@@ -807,30 +807,31 @@ function draw() {
     hic.drawImage(base, 0, 0, gw, gh);
     const id = hic.getImageData(0, 0, gw, gh);
     const px = id.data;
-    const thr = Math.round(170 - (effBl * 0.65)); // lower threshold as bloom grows
+    const gCurve = Math.pow(effBl / 100, 0.68);
+    const thr = Math.round(168 - (gCurve * 68)); // perceptually even threshold
     for (let i = 0; i < px.length; i += 4) {
       const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
       if (lum < thr) {
         px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = 0;
       } else {
         const wgt = Math.min(1, (lum - thr) / Math.max(1, 255 - thr));
-        px[i + 3] = Math.round(255 * wgt * wgt);
+        px[i + 3] = Math.round(255 * Math.pow(wgt, 1.35));
       }
     }
     hic.putImageData(id, 0, 0);
     const bl = document.createElement("canvas"); bl.width = gw; bl.height = gh;
     const blc = bl.getContext("2d");
-    blc.filter = `blur(${Math.round(6 + effBl * 0.14)}px)`;
+    blc.filter = `blur(${Math.round(6 + gCurve * 14)}px)`;
     blc.drawImage(hi, 0, 0);
     const bl2 = document.createElement("canvas"); bl2.width = gw; bl2.height = gh;
     const bl2c = bl2.getContext("2d");
-    bl2c.filter = `blur(${Math.round(18 + effBl * 0.32)}px)`;
+    bl2c.filter = `blur(${Math.round(18 + gCurve * 32)}px)`;
     bl2c.drawImage(hi, 0, 0);
     bc.save();
     bc.globalCompositeOperation = "screen";
-    bc.globalAlpha = (effBl / 100) * 0.96;
+    bc.globalAlpha = gCurve * 0.96;
     bc.drawImage(bl, 0, 0, st.w, st.h);
-    bc.globalAlpha = (effBl / 100) * 0.62;
+    bc.globalAlpha = gCurve * 0.62;
     bc.drawImage(bl2, 0, 0, st.w, st.h);
     bc.restore();
   }
