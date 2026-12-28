@@ -6,7 +6,7 @@
 <title>♡ 도트·필터 &amp; 타이틀 에딧 v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Black+Han+Sans&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Do+Hyeon&family=Dokdo&family=Gasoek+One&family=Gowun+Batang:wght@700&family=Oswald:wght@700&family=Playfair+Display:ital,wght@0,900;1,900&family=Press+Start+2P&family=Rubik+Glitch&family=Silkscreen:wght@700&family=Song+Myung&family=Syne:wght@800&family=UnifrakturMaguntia&family=VT323&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Black+Han+Sans&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Cute+Font&family=Do+Hyeon&family=Dokdo&family=Dongle:wght@700&family=East+Sea+Dokdo&family=Gaegu:wght@700&family=Gasoek+One&family=Gowun+Batang:wght@700&family=Gowun+Dodum&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700;900&family=Oswald:wght@700&family=Playfair+Display:ital,wght@0,900;1,900&family=Poor+Story&family=Press+Start+2P&family=Rubik+Glitch&family=Silkscreen:wght@700&family=Single+Day&family=Song+Myung&family=Stylish&family=Sunflower:wght@700&family=Syne:wght@800&family=UnifrakturMaguntia&family=VT323&family=Yeon+Sung&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #f5f6fb; --card: #fff; --line: #e7eaf2;
@@ -135,7 +135,7 @@
 <div class="wrap">
   <header>
     <h1>✨ 도트·필터 &amp; 타이틀 에딧</h1>
-    <span class="badge">v9 · 필터 1/2 완전 분리</span>
+    <span class="badge">v10 · 32종 폰트 (ABC)</span>
   </header>
 
   <div class="editor-grid">
@@ -526,24 +526,38 @@
 
 <script>
 const FONTS = [
-  { name: "Rubik Glitch", label: "글리치 그런지", s: "WISH" },
-  { name: "Oswald", label: "극볼드 임팩트", s: "T★TS" },
-  { name: "Anton", label: "포스터 볼드", s: "ICON" },
-  { name: "Syne", label: "트렌디 와이드", s: "STAR" },
-  { name: "UnifrakturMaguntia", label: "고딕 블랙레터", s: "Rose" },
-  { name: "Cinzel Decorative", label: "화보 세리프", s: "LOVE" },
-  { name: "Playfair Display", label: "매거진 세리프", s: "Glow" },
-  { name: "Cormorant Garamond", label: "몽환 이탤릭", s: "Dream", italic: true },
-  { name: "Press Start 2P", label: "Y2K 픽셀", s: "01★", scale: 0.56 },
-  { name: "Silkscreen", label: "레트로 도트", s: "COZY", scale: 0.72 },
-  { name: "VT323", label: "CRT 터미널", s: "PLAY", scale: 1.05 },
-  { name: "Black Han Sans", label: "한글 극볼드", s: "사쿠야" },
-  { name: "Gasoek One", label: "한글 임팩트", s: "위시!" },
-  { name: "Do Hyeon", label: "한글 레트로", s: "귀여워" },
-  { name: "Bagel Fat One", label: "한글 버블", s: "따쿵♡" },
-  { name: "Song Myung", label: "한글 명조", s: "별빛" },
-  { name: "Gowun Batang", label: "한글 바탕", s: "기억" },
-  { name: "Dokdo", label: "한글 손글씨", s: "반짝" }
+  { name: "Rubik Glitch", label: "글리치 그런지", s: "ABC" },
+  { name: "Oswald", label: "극볼드 임팩트", s: "ABC" },
+  { name: "Anton", label: "포스터 볼드", s: "ABC" },
+  { name: "Syne", label: "트렌디 와이드", s: "ABC" },
+  { name: "UnifrakturMaguntia", label: "고딕 블랙레터", s: "ABC" },
+  { name: "Cinzel Decorative", label: "화보 세리프", s: "ABC" },
+  { name: "Playfair Display", label: "매거진 세리프", s: "ABC" },
+  { name: "Cormorant Garamond", label: "몽환 이탤릭", s: "ABC", italic: true },
+  { name: "Press Start 2P", label: "Y2K 픽셀", s: "ABC", scale: 0.56 },
+  { name: "Silkscreen", label: "레트로 도트", s: "ABC", scale: 0.72 },
+  { name: "VT323", label: "CRT 터미널", s: "ABC", scale: 1.05 },
+  { name: "Black Han Sans", label: "한글 극볼드", s: "ABC" },
+  { name: "Gasoek One", label: "한글 임팩트", s: "ABC" },
+  { name: "Do Hyeon", label: "한글 레트로", s: "ABC" },
+  { name: "Bagel Fat One", label: "한글 버블", s: "ABC" },
+  { name: "Jua", label: "한글 주아", s: "ABC" },
+  { name: "Dongle", label: "한글 동글", s: "ABC", scale: 1.2 },
+  { name: "Single Day", label: "한글 싱글데이", s: "ABC" },
+  { name: "Sunflower", label: "한글 해바라기", s: "ABC" },
+  { name: "Gowun Dodum", label: "한글 고운돋움", s: "ABC" },
+  { name: "Stylish", label: "한글 스타일리시", s: "ABC" },
+  { name: "Song Myung", label: "한글 송명", s: "ABC" },
+  { name: "Gowun Batang", label: "한글 고운바탕", s: "ABC" },
+  { name: "Noto Serif KR", label: "한글 화보명조", s: "ABC" },
+  { name: "Gaegu", label: "한글 개구 손글씨", s: "ABC" },
+  { name: "Hi Melody", label: "한글 하이멜로디", s: "ABC" },
+  { name: "Cute Font", label: "한글 큐트", s: "ABC", scale: 1.15 },
+  { name: "Nanum Pen Script", label: "한글 나눔펜", s: "ABC", scale: 1.15 },
+  { name: "Poor Story", label: "한글 서툰이야기", s: "ABC" },
+  { name: "Yeon Sung", label: "한글 연성 캘리", s: "ABC" },
+  { name: "Dokdo", label: "한글 독도", s: "ABC" },
+  { name: "East Sea Dokdo", label: "한글 동해독도", s: "ABC", scale: 1.15 }
 ];
 
 const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel: "사각 도트", diag: "대각선", checker: "체커", crt: "CRT선", none: "끄기" };
