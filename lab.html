@@ -285,6 +285,7 @@
         <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
         <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
         <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vFFd">0%</span></label><input id="fFd" type="range" min="0" max="100" value="0" /></div>
         <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">
@@ -468,18 +469,18 @@ const FONTS = [
 const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel: "사각 도트", diag: "대각선", checker: "체커", crt: "CRT선", none: "끄기" };
 const MODE_LABEL = { solid: "단색", cutout: "컷아웃", outline: "아웃라인", difference: "반전", off: "숨김" };
 const CC = {
-  blush: { lb: "Soft Blush", desc: "Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우", br: 106, co: 95, sa: 118, se: 0, hu: 0, gr: 0, bl: 12, vg: 0, tintHex: "#ff70b8", tintAlpha: 0.28, mode: "screen" },
-  angel: { lb: "뽀샤시 엔젤", desc: "뽀샤시 엔젤: 밝은 하이라이트 + 강한 몽환 빛번짐(블룸 88%) + 뽀얀 피부 톤", br: 118, co: 86, sa: 94, se: 4, hu: 0, gr: 14, bl: 88, vg: 0, tintHex: "#ffe6f3", tintAlpha: 0.34, mode: "screen" },
-  youth: { lb: "청춘 일본 필름", desc: "청춘 일본 필름: 시원한 민트그린 그림자 + 빛번짐 안개 + 맑은 노출", br: 109, co: 92, sa: 84, se: 0, hu: -6, gr: 18, bl: 38, vg: 12, tintHex: "#afdecd", tintAlpha: 0.28, mode: "soft-light" },
-  cam87: { lb: "1987 캠코더", desc: "1987 캠코더: 따뜻한 골드/앰버 세피아 + 낮은 대비 + 필름 입자 + 비네팅", br: 103, co: 90, sa: 76, se: 38, hu: 0, gr: 48, bl: 22, vg: 55, tintHex: "#f5cd87", tintAlpha: 0.26, mode: "soft-light" },
-  midsummer: { lb: "한여름 밤 안개", desc: "한여름 밤 안개: 뿌연 밀키 헤이즈 블룸 + 아련한 뮤트 톤", br: 114, co: 80, sa: 72, se: 8, hu: 0, gr: 22, bl: 68, vg: 18, tintHex: "#f2f0f8", tintAlpha: 0.34, mode: "screen" },
-  digicam: { lb: "디카 플래시", desc: "디카 플래시: 90s 실내 플래시 특유의 살짝 쿨그린 톤 + 선명한 피부빛", br: 110, co: 108, sa: 88, se: 4, hu: 8, gr: 16, bl: 14, vg: 22, tintHex: "#d2e8c4", tintAlpha: 0.24, mode: "soft-light" },
-  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감", br: 112, co: 96, sa: 92, se: 0, hu: 8, gr: 0, bl: 16, vg: 0, tintHex: "#82c4ff", tintAlpha: 0.28, mode: "screen" },
-  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow: 따뜻한 필름 온도 + 대비 강조 + 입자", br: 105, co: 114, sa: 82, se: 24, hu: 0, gr: 55, bl: 18, vg: 18, tintHex: "#ffd69e", tintAlpha: 0.22, mode: "soft-light" },
-  candy: { lb: "Candy Glow", desc: "Candy Glow: 고채도 팝 컬러 + 뽀얀 소프트 블룸", br: 108, co: 108, sa: 142, se: 0, hu: 0, gr: 0, bl: 20, vg: 0, tintHex: "#ff8cdc", tintAlpha: 0.24, mode: "overlay" },
-  milky: { lb: "Milky Soft", desc: "Milky Soft: 낮은 대비 + 우윳빛 투명 하이라이트", br: 114, co: 84, sa: 92, se: 0, hu: 0, gr: 0, bl: 42, vg: 0, tintHex: "#fffafd", tintAlpha: 0.42, mode: "screen" },
-  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, vg: 10, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
-  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, vg: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
+  blush: { lb: "Soft Blush", desc: "Soft Blush (Pink Dream): 밝기 +7, 대비 +2, 채도 +4, 페이드 +6, 핑크 틴트", br: 107, co: 102, sa: 104, se: 3, hu: 0, gr: 0, bl: 22, fd: 6, vg: 0, tintHex: "#ff70b8", tintAlpha: 0.22, mode: "screen" },
+  angel: { lb: "뽀샤시 엔젤", desc: "뽀샤시 엔젤 (하이라이트 오턴 글로우): 눈·윤곽은 선명하고 밝은 부분만 영롱하게 번짐!", br: 109, co: 104, sa: 96, se: 3, hu: 0, gr: 10, bl: 92, fd: 8, vg: 0, tintHex: "#ffe0f0", tintAlpha: 0.28, mode: "screen" },
+  youth: { lb: "청춘 일본 필름", desc: "청춘 일본 필름 (Soft Vintage): 대비 -12, 채도 -14, 페이드 +14, 맑은 민트 하이라이트", br: 106, co: 88, sa: 86, se: 0, hu: -5, gr: 14, bl: 42, fd: 14, vg: 8, tintHex: "#b5e0cf", tintAlpha: 0.22, mode: "soft-light" },
+  cam87: { lb: "1987 캠코더", desc: "1987 캠코더 (chipscat 레시피): 채도 -18, 대비 -12, 온도 +12, 페이드 +20, 입자·비네팅", br: 102, co: 88, sa: 82, se: 24, hu: 0, gr: 44, bl: 26, fd: 20, vg: 52, tintHex: "#f0c980", tintAlpha: 0.22, mode: "soft-light" },
+  midsummer: { lb: "한여름 밤 안개", desc: "한여름 밤 안개 (Dream Haze): 밝기 +8, 대비 -16, 채도 -18, 페이드 +18, 하이라이트 블룸", br: 108, co: 84, sa: 82, se: 6, hu: 0, gr: 18, bl: 74, fd: 18, vg: 14, tintHex: "#f2eff7", tintAlpha: 0.24, mode: "screen" },
+  digicam: { lb: "디카 플래시", desc: "디카 플래시 (90s Camcorder): 살짝 그린·블루 틴트 + 밝은 피부 + 선명한 대비", br: 108, co: 110, sa: 90, se: 0, hu: 6, gr: 15, bl: 18, fd: 6, vg: 20, tintHex: "#cfe6c5", tintAlpha: 0.20, mode: "soft-light" },
+  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감 + 약한 하이라이트 글로우", br: 110, co: 96, sa: 92, se: 0, hu: 8, gr: 0, bl: 24, fd: 4, vg: 0, tintHex: "#82c4ff", tintAlpha: 0.24, mode: "screen" },
+  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow (Warm Film): 밝기 +4, 대비 +6, 온도 +10, 페이드 +8, 입자", br: 104, co: 106, sa: 88, se: 18, hu: 0, gr: 38, bl: 28, fd: 8, vg: 16, tintHex: "#ffd69e", tintAlpha: 0.20, mode: "soft-light" },
+  candy: { lb: "Candy Glow", desc: "Candy Glow: 대비 +10, 채도 +24, 부드러운 하이라이트 글로우", br: 106, co: 110, sa: 124, se: 0, hu: 0, gr: 0, bl: 32, fd: 4, vg: 0, tintHex: "#ff8cdc", tintAlpha: 0.22, mode: "overlay" },
+  milky: { lb: "Milky Soft", desc: "Milky Soft: 대비 -14, 페이드 +22, 우윳빛 투명 하이라이트", br: 110, co: 86, sa: 92, se: 0, hu: 0, gr: 0, bl: 46, fd: 22, vg: 0, tintHex: "#fffafd", tintAlpha: 0.30, mode: "screen" },
+  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, fd: 4, vg: 10, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
+  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
 };
 
 const PRESET_KEY = "cozyLabCustomPresets_v1";
@@ -489,7 +490,7 @@ try { customPresets = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]") || []
 const st = {
   w: 1280, h: 720, ratioLb: "orig", exportBg: "transparent",
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
-  cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 106, fCo: 95, fSa: 118, fSe: 0, fHu: 0, fGr: 0, fBl: 12, fVg: 0,
+  cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0,
   hud: "none", hudDate: "FEB.02:1987", hudTime: "PM 08:26", hudSub1: "もし何もかもが永遠だったなら、", hudSub2: "만약 모든 것이 영원했다면",
   text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
   fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
@@ -765,6 +766,7 @@ function draw() {
   const effHu = st.fHu + (r2 ? r2.hu * m2 : 0);
   const effGr = Math.min(100, st.fGr + (r2 ? r2.gr * m2 : 0));
   const effBl = Math.min(100, st.fBl + (r2 ? r2.bl * m2 : 0));
+  const effFd = Math.min(100, (st.fFd || 0) + (r2 ? (r2.fd || 0) * m2 : 0));
   const effVg = Math.min(100, st.fVg + (r2 ? r2.vg * m2 : 0));
   bc.save();
   bc.filter = `brightness(${effBr / 100}) contrast(${effCo / 100}) saturate(${effSa / 100}) sepia(${effSe / 100}) hue-rotate(${effHu}deg)`;
@@ -797,14 +799,42 @@ function draw() {
     for (let i = 0; i < Math.round(6000 * gAmt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
   }
   if (effBl > 0) {
-    const bl = document.createElement("canvas"); bl.width = st.w; bl.height = st.h;
+    // True Highlight-Threshold Orton / Halation Glow (keeps eyes/hair sharp, only blooms bright highlights!)
+    const gw = Math.max(120, Math.round(st.w * 0.5));
+    const gh = Math.max(120, Math.round(st.h * 0.5));
+    const hi = document.createElement("canvas"); hi.width = gw; hi.height = gh;
+    const hic = hi.getContext("2d");
+    hic.drawImage(base, 0, 0, gw, gh);
+    const id = hic.getImageData(0, 0, gw, gh);
+    const px = id.data;
+    const thr = Math.round(170 - (effBl * 0.65)); // lower threshold as bloom grows
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      if (lum < thr) {
+        px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = 0;
+      } else {
+        const wgt = Math.min(1, (lum - thr) / Math.max(1, 255 - thr));
+        px[i + 3] = Math.round(255 * wgt * wgt);
+      }
+    }
+    hic.putImageData(id, 0, 0);
+    const bl = document.createElement("canvas"); bl.width = gw; bl.height = gh;
     const blc = bl.getContext("2d");
-    blc.filter = `blur(${Math.round(10 + effBl * 0.26)}px) brightness(1.22)`;
-    blc.drawImage(base, 0, 0);
+    blc.filter = `blur(${Math.round(8 + effBl * 0.22)}px)`;
+    blc.drawImage(hi, 0, 0);
     bc.save();
     bc.globalCompositeOperation = "screen";
-    bc.globalAlpha = (effBl / 100) * 0.64;
-    bc.drawImage(bl, 0, 0);
+    bc.globalAlpha = (effBl / 100) * 0.92;
+    bc.drawImage(bl, 0, 0, st.w, st.h);
+    bc.restore();
+  }
+  if (effFd > 0) {
+    // True CapCut Fade (lifted milky blacks without washing highlights!)
+    bc.save();
+    bc.globalCompositeOperation = "lighten";
+    const lift = Math.round(effFd * 0.72);
+    bc.fillStyle = `rgb(${lift + 4},${lift},${lift + 6})`;
+    bc.fillRect(0, 0, st.w, st.h);
     bc.restore();
   }
   if (effVg > 0) {
@@ -898,7 +928,7 @@ function pills(id, fn) {
 }
 pills("dotPills", b => st.dot = b.dataset.dot);
 function syncFilterSliders() {
-  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fVg","vFVg","%"]];
+  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fFd","vFFd","%"],["fVg","vFVg","%"]];
   map.forEach(([id, vid, suf]) => {
     document.getElementById(id).value = st[id];
     document.getElementById(vid).textContent = st[id] + suf;
@@ -946,7 +976,7 @@ function renderCustomPresets() {
       document.getElementById("ccTintColor").value = st.ccTintColor;
       st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
       st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
-      st.fBl = p.fBl ?? 0; st.fVg = p.fVg ?? 0;
+      st.fBl = p.fBl ?? 0; st.fFd = p.fFd ?? 0; st.fVg = p.fVg ?? 0;
       st.dot = p.dot || st.dot; st.dotAlpha = p.dotAlpha ?? st.dotAlpha;
       st.dotColor = p.dotColor || st.dotColor; st.dotBlend = p.dotBlend || st.dotBlend;
       setDotSizeUI(p.dotSize ?? st.dotSize);
@@ -968,7 +998,7 @@ document.getElementById("savePresetBtn").onclick = () => {
   const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
   customPresets.push({
     name, cc: st.cc, ccAmt: st.ccAmt, cc2: st.cc2, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor,
-    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fVg: st.fVg,
+    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg,
     dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
   });
   try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
@@ -980,7 +1010,7 @@ document.getElementById("savePresetBtn").onclick = () => {
 pills("ccPills", b => {
   st.cc = b.dataset.cc;
   const r = CC[st.cc];
-  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr; st.fBl = r.bl ?? 0; st.fVg = r.vg ?? 0;
+  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr; st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
   st.ccTintColor = r.tintHex || "#ff70b8";
   document.getElementById("ccTintColor").value = st.ccTintColor;
   document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.ccTintColor));
@@ -1049,6 +1079,7 @@ rng("fSe", "vFSe", "fSe", "%");
 rng("fHu", "vFHu", "fHu", "°");
 rng("fGr", "vFGr", "fGr", "%");
 rng("fBl", "vFBl", "fBl", "%");
+rng("fFd", "vFFd", "fFd", "%");
 rng("fVg", "vFVg", "fVg", "%");
 pills("hudPills", b => {
   st.hud = b.dataset.hud;
