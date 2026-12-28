@@ -19,6 +19,20 @@
     padding: 12px 12px 40px;
   }
   .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .editor-grid { display: flex; flex-direction: column; gap: 12px; }
+  .controls-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 960px) {
+    .wrap { max-width: 1440px; }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .stage { position: sticky; top: 12px; }
+    .stage canvas { max-height: calc(100vh - 250px); }
+    .controls-col { max-height: calc(100vh - 64px); overflow-y: auto; padding-right: 4px; }
+  }
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -121,9 +135,10 @@
 <div class="wrap">
   <header>
     <h1>✨ 도트·필터 &amp; 타이틀 에딧</h1>
-    <span class="badge">v7 · 원본 비율 자동</span>
+    <span class="badge">v8 · PC 2단 고정 뷰</span>
   </header>
 
+  <div class="editor-grid">
   <section class="stage">
     <div class="checker"><canvas id="cv" width="1280" height="720"></canvas></div>
     <div class="quick-bar">
@@ -161,6 +176,7 @@
     </div>
   </section>
 
+  <div class="controls-col">
   <!-- 1. 도트·망점 필터 -->
   <details class="acc" open>
     <summary>
@@ -218,7 +234,7 @@
   </details>
 
   <!-- 2. 색감 레시피 -->
-  <details class="acc">
+  <details class="acc" open>
     <summary>
       <span>🎨 2. 색감 필터 레시피</span>
       <span class="meta"><span id="sumCc">Soft Blush · 70%</span> <span class="chev">▸</span></span>
@@ -473,6 +489,8 @@
       <div><label class="f">자막 2줄 (아래 · 한국어)</label><input id="hudSub2" type="text" value="만약 모든 것이 영원했다면" /></div>
     </div>
   </details>
+  </div>
+  </div>
 </div>
 
 <script>
