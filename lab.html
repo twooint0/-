@@ -224,36 +224,67 @@
       <span class="meta"><span id="sumCc">Soft Blush · 70%</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
-      <div class="pills" id="ccPills">
-        <button class="pill active" data-cc="blush">💗 Soft Blush</button>
-        <button class="pill" data-cc="angel">✨ 뽀샤시 엔젤</button>
-        <button class="pill" data-cc="youth">🌿 청춘 일본 필름</button>
-        <button class="pill" data-cc="cam87">📹 1987 캠코더</button>
-        <button class="pill" data-cc="midsummer">🌙 한여름 밤 안개</button>
-        <button class="pill" data-cc="digicam">📸 디카 플래시</button>
-        <button class="pill" data-cc="frost">🫧 Soft Frost</button>
-        <button class="pill" data-cc="nostalgic">🌅 Nostalgic Glow</button>
-        <button class="pill" data-cc="candy">🍭 Candy Glow</button>
-        <button class="pill" data-cc="milky">🤍 Milky Soft</button>
-        <button class="pill" data-cc="bw">🖤 흑백 망점</button>
-        <button class="pill" data-cc="none">원본</button>
+      <div id="ccPills" style="display:flex;flex-direction:column;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">✨ 뽀샤시 · 몽환 (Soft / Glow)</div>
+          <div class="pills">
+            <button class="pill active" data-cc="blush">💗 Soft Blush</button>
+            <button class="pill" data-cc="angel">✨ 뽀샤시 엔젤</button>
+            <button class="pill" data-cc="milky">🤍 Milky Soft</button>
+            <button class="pill" data-cc="midsummer">🌙 한여름 밤 안개</button>
+            <button class="pill" data-cc="frost">🫧 Soft Frost</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">🎬 진한 · 딥 시네마 (Deep / Rich)</div>
+          <div class="pills">
+            <button class="pill" data-cc="teal">🎬 Teal &amp; Orange</button>
+            <button class="pill" data-cc="cherry">🍒 Cherry Velvet</button>
+            <button class="pill" data-cc="grunge">💿 Y2K Grunge Blue</button>
+            <button class="pill" data-cc="espresso">☕ Espresso Film</button>
+            <button class="pill" data-cc="noir">🖤 High-Contrast Noir</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6c7385;margin-bottom:4px;">🎞️ 필름 · 레트로 · 기타 (Film / Vintage)</div>
+          <div class="pills">
+            <button class="pill" data-cc="youth">🌿 청춘 일본 필름</button>
+            <button class="pill" data-cc="cam87">📹 1987 캠코더</button>
+            <button class="pill" data-cc="digicam">📸 디카 플래시</button>
+            <button class="pill" data-cc="nostalgic">🌅 Nostalgic Glow</button>
+            <button class="pill" data-cc="candy">🍭 Candy Glow</button>
+            <button class="pill" data-cc="bw">◻️ 흑백 망점</button>
+            <button class="pill" data-cc="none">원본</button>
+          </div>
+        </div>
       </div>
       <div class="grid2" style="align-items:end;">
         <div>
           <label class="f">덧입힐 필터 2 (섞기)</label>
           <select id="cc2Sel">
             <option value="none">사용 안 함</option>
-            <option value="angel">✨ 뽀샤시 엔젤</option>
-            <option value="blush">💗 Soft Blush</option>
-            <option value="youth">🌿 청춘 일본 필름</option>
-            <option value="cam87">📹 1987 캠코더</option>
-            <option value="midsummer">🌙 한여름 밤 안개</option>
-            <option value="digicam">📸 디카 플래시</option>
-            <option value="frost">🫧 Soft Frost</option>
-            <option value="nostalgic">🌅 Nostalgic Glow</option>
-            <option value="candy">🍭 Candy Glow</option>
-            <option value="milky">🤍 Milky Soft</option>
-            <option value="bw">🖤 흑백 망점</option>
+            <optgroup label="✨ 뽀샤시 · 몽환">
+              <option value="angel">✨ 뽀샤시 엔젤</option>
+              <option value="blush">💗 Soft Blush</option>
+              <option value="milky">🤍 Milky Soft</option>
+              <option value="midsummer">🌙 한여름 밤 안개</option>
+              <option value="frost">🫧 Soft Frost</option>
+            </optgroup>
+            <optgroup label="🎬 진한 · 딥 시네마">
+              <option value="teal">🎬 Teal &amp; Orange</option>
+              <option value="cherry">🍒 Cherry Velvet</option>
+              <option value="grunge">💿 Y2K Grunge Blue</option>
+              <option value="espresso">☕ Espresso Film</option>
+              <option value="noir">🖤 High-Contrast Noir</option>
+            </optgroup>
+            <optgroup label="🎞️ 필름 · 레트로">
+              <option value="youth">🌿 청춘 일본 필름</option>
+              <option value="cam87">📹 1987 캠코더</option>
+              <option value="digicam">📸 디카 플래시</option>
+              <option value="nostalgic">🌅 Nostalgic Glow</option>
+              <option value="candy">🍭 Candy Glow</option>
+              <option value="bw">◻️ 흑백 망점</option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -479,6 +510,11 @@ const CC = {
   nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow (Warm Film): 밝기 +4, 대비 +6, 온도 +10, 페이드 +8, 입자", br: 104, co: 106, sa: 88, se: 18, hu: 0, gr: 38, bl: 28, fd: 8, vg: 16, tintHex: "#ffd69e", tintAlpha: 0.20, mode: "soft-light" },
   candy: { lb: "Candy Glow", desc: "Candy Glow: 대비 +10, 채도 +24, 부드러운 하이라이트 글로우", br: 106, co: 110, sa: 124, se: 0, hu: 0, gr: 0, bl: 32, fd: 4, vg: 0, tintHex: "#ff8cdc", tintAlpha: 0.22, mode: "overlay" },
   milky: { lb: "Milky Soft", desc: "Milky Soft: 대비 -14, 페이드 +22, 우윳빛 투명 하이라이트", br: 110, co: 86, sa: 92, se: 0, hu: 0, gr: 0, bl: 46, fd: 22, vg: 0, tintHex: "#fffafd", tintAlpha: 0.30, mode: "screen" },
+  teal: { lb: "Teal & Orange", desc: "Teal & Orange (딥 시네마): 청록 깊은 그림자 + 따뜻한 피부 하이라이트 + S커브", br: 94, co: 122, sa: 114, se: 0, hu: 0, gr: 18, bl: 0, fd: 0, vg: 42, tintHex: "#0d4a5c", tintAlpha: 0, mode: "source-over", shTint: "#0d4a5c", hiTint: "#ffbe7d", splitMix: 0.36, scurve: 1 },
+  cherry: { lb: "Cherry Velvet", desc: "Cherry Velvet (딥 체리): 버건디 그림자 + 또렷한 립·눈매 + S커브", br: 94, co: 124, sa: 122, se: 0, hu: 0, gr: 20, bl: 0, fd: 0, vg: 48, tintHex: "#4a0c26", tintAlpha: 0, mode: "source-over", shTint: "#4a0c26", hiTint: "#ff9ab8", splitMix: 0.34, scurve: 1 },
+  grunge: { lb: "Y2K Grunge Blue", desc: "Y2K Grunge Blue: 채도 뺀 쿨 네이비 딥 톤 + 힙한 뮤비 색감", br: 95, co: 126, sa: 76, se: 0, hu: 0, gr: 28, bl: 0, fd: 0, vg: 38, tintHex: "#162d54", tintAlpha: 0, mode: "source-over", shTint: "#162d54", hiTint: "#b8d4f0", splitMix: 0.38, scurve: 1 },
+  espresso: { lb: "Espresso Film", desc: "Espresso Film: 진한 다크 초콜릿 그림자 + 골드 하이라이트 + 필름 입자", br: 93, co: 120, sa: 92, se: 18, hu: 0, gr: 32, bl: 0, fd: 0, vg: 46, tintHex: "#3b2314", tintAlpha: 0, mode: "source-over", shTint: "#3b2314", hiTint: "#f0c892", splitMix: 0.34, scurve: 1 },
+  noir: { lb: "High-Contrast Noir", desc: "High-Contrast Noir: 고대비 클래식 흑백 필름 화보 + S커브", br: 98, co: 148, sa: 0, se: 0, hu: 0, gr: 34, bl: 0, fd: 0, vg: 48, tintHex: "#111114", tintAlpha: 0, mode: "source-over", shTint: "#111114", hiTint: "#f2f2f5", splitMix: 0, scurve: 1 },
   bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, fd: 4, vg: 10, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
   none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
 };
@@ -797,6 +833,51 @@ function draw() {
     const gAmt = effGr / 100;
     bc.fillStyle = `rgba(255,255,255,${0.32 * gAmt})`;
     for (let i = 0; i < Math.round(6000 * gAmt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
+  }
+  if (r.scurve || (r2 && r2.scurve) || (r.splitMix > 0) || (r2 && r2.splitMix > 0)) {
+    const id = bc.getImageData(0, 0, st.w, st.h);
+    const px = id.data;
+    const hexRgb = h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+    const hasSp1 = r.splitMix > 0 && r.shTint && r.hiTint;
+    const sc1 = hasSp1 ? hexRgb(r.shTint) : null;
+    const hc1 = hasSp1 ? hexRgb(r.hiTint) : null;
+    const sm1 = hasSp1 ? r.splitMix : 0;
+    const hasSp2 = r2 && m2 > 0 && r2.splitMix > 0 && r2.shTint && r2.hiTint;
+    const sc2 = hasSp2 ? hexRgb(r2.shTint) : null;
+    const hc2 = hasSp2 ? hexRgb(r2.hiTint) : null;
+    const sm2 = hasSp2 ? r2.splitMix * m2 : 0;
+    const doSC = Boolean(r.scurve || (r2 && r2.scurve && m2 > 0.1));
+    for (let i = 0; i < px.length; i += 4) {
+      let R = px[i]/255, G = px[i+1]/255, B = px[i+2]/255;
+      const lum = 0.299*R + 0.587*G + 0.114*B;
+      const shW = Math.max(0, Math.min(1, 1 - lum * 1.4));
+      const hiW = Math.max(0, Math.min(1, (lum - 0.35) * 1.5));
+      if (sm1 > 0) {
+        const aS = shW * sm1, aH = hiW * sm1 * 0.65;
+        R = R*(1-aS) + Math.min(1, R*sc1[0]*1.45)*aS;
+        G = G*(1-aS) + Math.min(1, G*sc1[1]*1.45)*aS;
+        B = B*(1-aS) + Math.min(1, B*sc1[2]*1.45)*aS;
+        R = R*(1-aH) + (1-(1-R)*(1-hc1[0]))*aH;
+        G = G*(1-aH) + (1-(1-G)*(1-hc1[1]))*aH;
+        B = B*(1-aH) + (1-(1-B)*(1-hc1[2]))*aH;
+      }
+      if (sm2 > 0) {
+        const aS = shW * sm2, aH = hiW * sm2 * 0.65;
+        R = R*(1-aS) + Math.min(1, R*sc2[0]*1.45)*aS;
+        G = G*(1-aS) + Math.min(1, G*sc2[1]*1.45)*aS;
+        B = B*(1-aS) + Math.min(1, B*sc2[2]*1.45)*aS;
+        R = R*(1-aH) + (1-(1-R)*(1-hc2[0]))*aH;
+        G = G*(1-aH) + (1-(1-G)*(1-hc2[1]))*aH;
+        B = B*(1-aH) + (1-(1-B)*(1-hc2[2]))*aH;
+      }
+      if (doSC) {
+        R = Math.max(0, Math.min(1, R - 0.06*Math.sin(2*Math.PI*R)));
+        G = Math.max(0, Math.min(1, G - 0.06*Math.sin(2*Math.PI*G)));
+        B = Math.max(0, Math.min(1, B - 0.06*Math.sin(2*Math.PI*B)));
+      }
+      px[i] = Math.round(R*255); px[i+1] = Math.round(G*255); px[i+2] = Math.round(B*255);
+    }
+    bc.putImageData(id, 0, 0);
   }
   if (effBl > 0) {
     // True Highlight-Threshold Orton / Halation Glow (keeps eyes/hair sharp, only blooms bright highlights!)
