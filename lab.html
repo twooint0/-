@@ -272,18 +272,25 @@
         </div>
       </div>
       <div>
-        <label class="f">모양 컷아웃 (별 · 스파클 · 하트)</label>
-        <div class="pills" id="shapePills" style="margin-bottom:6px;">
-          <button class="pill active" data-shape="star5">★ 5각 별</button>
-          <button class="pill" data-shape="sparkle4">✦ 스파클</button>
-          <button class="pill" data-shape="heart">♥ 하트</button>
-          <button class="pill" data-shape="none">없음</button>
+        <label class="f">중앙 스티커 (원하는 이모지 · 기본 없음)</label>
+        <input id="stickerTxt" type="text" value="" placeholder="예: ❤️ ⭐ 🎀 🐱 (비우면 깔끔!)" style="margin-bottom:6px;" />
+        <div class="pills" id="stickerPills" style="margin-bottom:8px;">
+          <button type="button" class="pill active" data-sk="">없음</button>
+          <button type="button" class="pill" data-sk="★">★</button>
+          <button type="button" class="pill" data-sk="✦">✦</button>
+          <button type="button" class="pill" data-sk="♥">♥</button>
+          <button type="button" class="pill" data-sk="🎀">🎀</button>
+          <button type="button" class="pill" data-sk="🫧">🫧</button>
+          <button type="button" class="pill" data-sk="🐱">🐱</button>
+          <button type="button" class="pill" data-sk="🥐">🥐</button>
+          <button type="button" class="pill" data-sk="✨">✨</button>
+          <button type="button" class="pill" data-sk="🌙">🌙</button>
         </div>
         <div class="grid2">
-          <div><label class="f">도형 크기 <span class="val" id="vShapeSize">105%</span></label><input id="shapeSize" type="range" min="25" max="220" value="105" /></div>
-          <div><label class="f">도형 회전 <span class="val" id="vShapeRot">-12°</span></label><input id="shapeRot" type="range" min="-180" max="180" value="-12" /></div>
-          <div><label class="f">도형 좌우 <span class="val" id="vShapeX">-8%</span></label><input id="shapeX" type="range" min="-45" max="45" value="-8" /></div>
-          <div><label class="f">도형 상하 <span class="val" id="vShapeY">2%</span></label><input id="shapeY" type="range" min="-45" max="45" value="2" /></div>
+          <div><label class="f">스티커 크기 <span class="val" id="vShapeSize">105%</span></label><input id="shapeSize" type="range" min="25" max="220" value="105" /></div>
+          <div><label class="f">스티커 회전 <span class="val" id="vShapeRot">-12°</span></label><input id="shapeRot" type="range" min="-180" max="180" value="-12" /></div>
+          <div><label class="f">스티커 좌우 <span class="val" id="vShapeX">0%</span></label><input id="shapeX" type="range" min="-45" max="45" value="0" /></div>
+          <div><label class="f">스티커 상하 <span class="val" id="vShapeY">0%</span></label><input id="shapeY" type="range" min="-45" max="45" value="0" /></div>
         </div>
       </div>
       <div>
@@ -365,7 +372,7 @@ const st = {
   cc: "blush", ccAmt: 70,
   text: "T  TS", mode: "solid", fgColor: "#151218", fgAlpha: 90,
   fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
-  shape: "star5", shapeSize: 105, shapeRot: -12, shapeX: -8, shapeY: 2,
+  sticker: "", shapeSize: 105, shapeRot: -12, shapeX: 0, shapeY: 0,
   font: FONTS[1], photo: null
 };
 
@@ -531,12 +538,14 @@ function buildTitleLayer() {
   const raw = document.createElement("canvas"); raw.width = st.w; raw.height = st.h;
   const rc = raw.getContext("2d");
   const drawAll = (t) => {
-    if (st.shape !== "none") {
+    if (st.sticker && st.sticker.trim()) {
       t.save();
       t.translate(st.w / 2 + (st.shapeX / 100) * st.w, st.h / 2 + (st.shapeY / 100) * st.h);
       t.rotate((st.shapeRot * Math.PI) / 180);
-      drawShape(t, st.shape, minS * 0.3 * (st.shapeSize / 100));
-      t.fill();
+      const spx = Math.round(minS * 0.54 * (st.shapeSize / 100));
+      t.font = `900 ${spx}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      t.textAlign = "center"; t.textBaseline = "middle";
+      t.fillText(st.sticker.trim(), 0, 0);
       t.restore();
     }
     t.save();
@@ -648,7 +657,16 @@ pills("ccPills", b => { st.cc = b.dataset.cc; document.getElementById("ccDesc").
 pills("modePills", b => st.mode = b.dataset.mode);
 pills("emojiModePills", b => st.emFlat = b.dataset.emflat === "1");
 pills("txPills", b => { st.sx = +b.dataset.sx; st.skew = +b.dataset.skew; });
-pills("shapePills", b => st.shape = b.dataset.shape);
+const skInput = document.getElementById("stickerTxt");
+skInput.oninput = e => {
+  st.sticker = e.target.value;
+  document.querySelectorAll("#stickerPills .pill").forEach(b => b.classList.toggle("active", b.dataset.sk === st.sticker));
+  draw();
+};
+pills("stickerPills", b => {
+  st.sticker = b.dataset.sk;
+  skInput.value = b.dataset.sk;
+});
 pills("ratioPills", b => { st.w = +b.dataset.w; st.h = +b.dataset.h; st.ratioLb = b.dataset.lb; });
 
 document.querySelectorAll(".swatches").forEach(sw => {
