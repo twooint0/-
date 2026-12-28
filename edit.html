@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>♡ 도트·필터 &amp; 타이틀 에딧 v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Black+Han+Sans&family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Cute+Font&family=Do+Hyeon&family=Dokdo&family=Dongle:wght@700&family=East+Sea+Dokdo&family=Gaegu:wght@700&family=Gasoek+One&family=Gowun+Batang:wght@700&family=Gowun+Dodum&family=Hi+Melody&family=Jua&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@700;900&family=Oswald:wght@700&family=Playfair+Display:ital,wght@0,900;1,900&family=Poor+Story&family=Press+Start+2P&family=Rubik+Glitch&family=Silkscreen:wght@700&family=Single+Day&family=Song+Myung&family=Stylish&family=Sunflower:wght@700&family=Syne:wght@800&family=UnifrakturMaguntia&family=VT323&family=Yeon+Sung&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f5f6fb; --card: #fff; --line: #e7eaf2;
+    --ink: #171923; --sub: #6b7280; --pink: #ff5ca8; --blue: #5b8cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    padding: 12px 12px 40px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .editor-grid { display: flex; flex-direction: column; gap: 12px; }
+  .controls-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 960px) {
+    .wrap { max-width: 1440px; }
+    .editor-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(400px, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .stage { position: sticky; top: 12px; }
+    .stage canvas { max-height: calc(100vh - 250px); }
+    .controls-col { max-height: calc(100vh - 64px); overflow-y: auto; padding-right: 4px; }
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  header h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .badge {
+    font-size: 10.5px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--pink), var(--blue));
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .stage {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 12px; box-shadow: 0 6px 20px rgba(15,23,42,0.04);
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .checker {
+    width: 100%; display: flex; align-items: center; justify-content: center;
+    background:
+      linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+      linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    background-color: #f8fafc; border-radius: 12px; padding: 10px;
+  }
+  canvas {
+    display: block; max-width: 100%; max-height: 400px; width: auto; height: auto;
+    border-radius: 8px; box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  }
+  .quick-bar {
+    width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  }
+  .btn {
+    border: 0; border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 700;
+    cursor: pointer; background: #eef0f6; color: var(--ink);
+  }
+  .btn.primary { background: linear-gradient(135deg, #ff5ca8, #7c6bff); color: #fff; }
+  .btn.dark { background: #171923; color: #fff; }
+
+  /* Accordion */
+  details.acc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,0.03);
+    flex-shrink: 0;
+  }
+  details.acc summary {
+    list-style: none; cursor: pointer; padding: 13px 16px;
+    font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: space-between;
+    user-select: none;
+  }
+  details.acc summary::-webkit-details-marker { display: none; }
+  details.acc summary .meta {
+    font-size: 11px; font-weight: 600; color: var(--sub);
+    display: flex; align-items: center; gap: 6px;
+  }
+  details.acc summary .chev { transition: transform .18s ease; font-size: 12px; color: #9ca3af; }
+  details.acc[open] summary .chev { transform: rotate(90deg); }
+  details.acc[open] summary { border-bottom: 1px solid #f0f2f7; }
+  .acc-body { padding: 13px 16px 15px; display: flex; flex-direction: column; gap: 10px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    border: 1px solid var(--line); background: #fff; color: #374151;
+    padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .pill.active { background: #171923; color: #fff; border-color: #171923; }
+
+  .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .sw {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #e5e7eb;
+    cursor: pointer; padding: 0; transition: transform .1s ease;
+  }
+  .sw.active { border-color: #ff5ca8; transform: scale(1.15); box-shadow: 0 0 0 2px rgba(255,92,168,0.22); }
+  input[type="color"] { width: 32px; height: 26px; border: 0; padding: 0; background: none; cursor: pointer; }
+
+  label.f { display: block; font-size: 11.5px; font-weight: 700; color: #374151; margin-bottom: 3px; }
+  .val { float: right; color: var(--pink); font-weight: 700; }
+  input[type="range"] { width: 100%; accent-color: #ff5ca8; margin: 0; }
+  input[type="text"], select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; background: #fff;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 190px; overflow-y: auto; }
+  @media (max-width: 520px) { .font-grid { grid-template-columns: repeat(2, 1fr); } }
+  .fchip {
+    border: 1px solid var(--line); background: #fafbff; border-radius: 10px;
+    padding: 7px 5px; cursor: pointer; text-align: center;
+  }
+  .fchip.active { border-color: var(--pink); background: #fff0f7; box-shadow: 0 0 0 2px rgba(255,92,168,0.16); }
+  .fchip .s { font-size: 15px; color: #111; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fchip .n { font-size: 9.5px; color: #6b7280; margin-top: 2px; font-family: -apple-system, sans-serif; }
+  .fstatus {
+    font-size: 11px; padding: 6px 10px; border-radius: 10px; background: #f3f4f6; color: #374151;
+  }
+  .fstatus.warn { background: #fff4fa; color: #9d174d; border: 1px solid #fbcfe8; }
+  .fstatus.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+  .hint { font-size: 11px; color: var(--sub); line-height: 1.4; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>✨ 도트·필터 &amp; 타이틀 에딧</h1>
+    <span class="badge">v11 · 버그 점검 완료</span>
+  </header>
+
+  <div class="editor-grid">
+  <section class="stage">
+    <div class="checker"><canvas id="cv" width="1280" height="720"></canvas></div>
+    <div class="quick-bar">
+      <label class="btn dark">🖼️ 사진 올리기<input id="photoInput" type="file" accept="image/*" hidden /></label>
+      <button class="btn" id="clearPhoto">사진 빼기</button>
+      <button class="btn primary" id="saveDot">● 도트 투명 PNG</button>
+      <button class="btn" id="saveTitle">✨ 타이틀 투명 PNG</button>
+      <button class="btn" id="saveFull">📸 합성본 저장</button>
+    </div>
+    <div class="pills" id="quickRatioPills" style="justify-content:center;width:100%;">
+      <button type="button" class="pill active" data-qr="orig">원본</button>
+      <button type="button" class="pill" data-qr="16:9">16:9</button>
+      <button type="button" class="pill" data-qr="4:3">4:3</button>
+      <button type="button" class="pill" data-qr="9:16">9:16</button>
+      <button type="button" class="pill" data-qr="3:4">3:4</button>
+      <button type="button" class="pill" data-qr="1:1">1:1</button>
+    </div>
+    <div class="pills" id="quickOffBar" style="justify-content:center;width:100%;gap:5px;">
+      <button type="button" class="pill" id="offDotBtn" style="font-size:11px;padding:5px 10px;">● 도트 끄기</button>
+      <button type="button" class="pill" id="offCcBtn" style="font-size:11px;padding:5px 10px;">🎨 색감 끄기</button>
+      <button type="button" class="pill" id="offTitleBtn" style="font-size:11px;padding:5px 10px;">✨ 글자 끄기</button>
+      <button type="button" class="pill" id="offHudBtn" style="font-size:11px;padding:5px 10px;">📹 자막/CAM 끄기</button>
+      <button type="button" class="pill" id="resetAllBtn" style="font-size:11px;padding:5px 10px;border-color:#ff5ca8;color:#d63384;">🔄 전체 끄기</button>
+    </div>
+    <div id="photoCtrl" style="width:100%;display:none;background:#f8fafc;border:1px solid #e7eaf2;border-radius:12px;padding:10px 12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11.5px;font-weight:800;color:#374151;">🖼️ 사진 위치 · 확대 조절</span>
+        <button type="button" class="pill" id="resetPhotoPos" style="padding:3px 9px;font-size:11px;">초기화</button>
+      </div>
+      <div class="grid2" style="gap:8px;">
+        <div style="grid-column:span 2;"><label class="f">확대 <span class="val" id="vPZoom">100%</span></label><input id="pZoom" type="range" min="50" max="260" value="100" /></div>
+        <div><label class="f">좌우 이동 <span class="val" id="vPX">0%</span></label><input id="pX" type="range" min="-50" max="50" value="0" /></div>
+        <div><label class="f">상하 이동 <span class="val" id="vPY">0%</span></label><input id="pY" type="range" min="-50" max="50" value="0" /></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls-col">
+  <!-- 1. 도트·망점 필터 -->
+  <details class="acc" open>
+    <summary>
+      <span>● 1. 도트 · 망점 필터</span>
+      <span class="meta"><span id="sumDot">둥근 망점 · 42%</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="pills" id="dotPills">
+        <button class="pill active" data-dot="halftone">● 둥근 망점</button>
+        <button class="pill" data-dot="reactive">◉ 밝기 반응 망점</button>
+        <button class="pill" data-dot="pixel">▪ 사각 도트</button>
+        <button class="pill" data-dot="diag">╱ 대각선</button>
+        <button class="pill" data-dot="checker">▚ 체커</button>
+        <button class="pill" data-dot="crt">▤ CRT선</button>
+        <button class="pill" data-dot="none">끄기</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="f">도트 크기 (px)</label>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="pill" id="dotMinus" style="padding:6px 13px;font-size:14px;">−</button>
+            <input id="dotSizeNum" type="number" min="2" max="60" value="14" style="width:66px;text-align:center;padding:6px 4px;border:1px solid #e7eaf2;border-radius:10px;font-size:13px;font-weight:700;" />
+            <button type="button" class="pill" id="dotPlus" style="padding:6px 13px;font-size:14px;">+</button>
+          </div>
+          <input id="dotSize" type="range" min="2" max="60" value="14" style="display:none;" />
+          <span id="vDotSize" style="display:none;">14px</span>
+        </div>
+        <div>
+          <label class="f">강도 (투명도) <span class="val" id="vDotAlpha">42%</span></label>
+          <input id="dotAlpha" type="range" min="5" max="100" value="42" />
+        </div>
+      </div>
+      <div>
+        <label class="f">도트 색상</label>
+        <div class="swatches" data-target="dot">
+          <button type="button" class="sw active" data-c="#1a1220" style="background:#1a1220"></button>
+          <button type="button" class="sw" data-c="#ffffff" style="background:#ffffff"></button>
+          <button type="button" class="sw" data-c="#ff5ca8" style="background:#ff5ca8"></button>
+          <button type="button" class="sw" data-c="#5b8cff" style="background:#5b8cff"></button>
+          <button type="button" class="sw" data-c="#7c6bff" style="background:#7c6bff"></button>
+          <button type="button" class="sw" data-c="#2dd4bf" style="background:#2dd4bf"></button>
+          <input id="dotColor" type="color" value="#1a1220" />
+        </div>
+      </div>
+      <div>
+        <label class="f">블렌드 모드</label>
+        <select id="dotBlend">
+          <option value="multiply">곱하기 (Multiply · 인쇄 느낌)</option>
+          <option value="overlay">오버레이 (Overlay)</option>
+          <option value="soft-light">소프트 라이트</option>
+          <option value="source-over">일반 덮기</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <!-- 2. 필터 1 (메인) -->
+  <details class="acc" id="accF1" open>
+    <summary>
+      <span style="color:#d63384;">💗 2. 필터 1 (메인)</span>
+      <span class="meta"><span id="sumCc">Soft Blush · 70%</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="grid2" style="align-items:end;background:#fff4fa;padding:10px;border-radius:12px;border:1px solid #f7d6e6;">
+        <div>
+          <label class="f" style="color:#d63384;">필터 1 선택</label>
+          <select id="cc1Sel">
+            <option value="none">원본 (사용 안 함)</option>
+            <optgroup label="✨ 뽀샤시 · 몽환">
+              <option value="blush" selected>💗 Soft Blush</option>
+              <option value="angel">✨ 뽀샤시 엔젤</option>
+              <option value="milky">🤍 Milky Soft</option>
+              <option value="midsummer">🌙 한여름 밤 안개</option>
+              <option value="frost">🫧 Soft Frost</option>
+            </optgroup>
+            <optgroup label="🎬 진한 · 딥 시네마">
+              <option value="teal">🎬 Teal &amp; Orange</option>
+              <option value="cherry">🍒 Cherry Velvet</option>
+              <option value="grunge">💿 Y2K Grunge Blue</option>
+              <option value="espresso">☕ Espresso Film</option>
+              <option value="noir">🖤 High-Contrast Noir</option>
+            </optgroup>
+            <optgroup label="🎞️ 필름 · 레트로">
+              <option value="youth">🌿 청춘 일본 필름</option>
+              <option value="cam87">📹 1987 캠코더</option>
+              <option value="digicam">📸 디카 플래시</option>
+              <option value="nostalgic">🌅 Nostalgic Glow</option>
+              <option value="candy">🍭 Candy Glow</option>
+              <option value="bw">◻️ 흑백 망점</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label class="f">필터 1 투명도 <span class="val" id="vCcAmtTop">70%</span></label>
+          <input id="ccAmtTop" type="range" min="0" max="100" value="70" />
+        </div>
+      </div>
+      <div>
+        <label class="f">필터 1 색감(틴트)</label>
+        <div class="swatches" id="ccTintSwatches">
+          <button type="button" class="sw active" data-c="#ff70b8" style="background:#ff70b8;"></button>
+          <button type="button" class="sw" data-c="#82c4ff" style="background:#82c4ff;"></button>
+          <button type="button" class="sw" data-c="#afdecd" style="background:#afdecd;"></button>
+          <button type="button" class="sw" data-c="#f5cd87" style="background:#f5cd87;"></button>
+          <button type="button" class="sw" data-c="#c9a8ff" style="background:#c9a8ff;"></button>
+          <button type="button" class="sw" data-c="#fff4f9" style="background:#fff4f9;"></button>
+          <input id="ccTintColor" type="color" value="#ff70b8" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
+        </div>
+      </div>
+      <div style="display:none;"><input id="ccAmt" type="range" min="0" max="100" value="70" /><span id="vCcAmt">70%</span></div>
+      <div class="grid2">
+        <div><label class="f">밝기 <span class="val" id="vFBr">106%</span></label><input id="fBr" type="range" min="60" max="150" value="106" /></div>
+        <div><label class="f">대비 <span class="val" id="vFCo">95%</span></label><input id="fCo" type="range" min="50" max="160" value="95" /></div>
+        <div><label class="f">채도 <span class="val" id="vFSa">118%</span></label><input id="fSa" type="range" min="0" max="200" value="118" /></div>
+        <div><label class="f">따뜻함(세피아) <span class="val" id="vFSe">0%</span></label><input id="fSe" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
+        <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vFFd">0%</span></label><input id="fFd" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우</p>
+    </div>
+  </details>
+
+  <!-- 3. 필터 2 (덧입히기 · 독립 색감 조절) -->
+  <details class="acc" id="accF2">
+    <summary>
+      <span style="color:#4a6cf7;">💙 3. 필터 2 (덧입히기)</span>
+      <span class="meta"><span id="sumCc2">사용 안 함</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="grid2" style="align-items:end;background:#f2f5ff;padding:10px;border-radius:12px;border:1px solid #d9e2ff;">
+        <div>
+          <label class="f" style="color:#4a6cf7;">필터 2 선택</label>
+          <select id="cc2Sel">
+            <option value="none" selected>사용 안 함</option>
+            <optgroup label="✨ 뽀샤시 · 몽환">
+              <option value="blush">💗 Soft Blush</option>
+              <option value="angel">✨ 뽀샤시 엔젤</option>
+              <option value="milky">🤍 Milky Soft</option>
+              <option value="midsummer">🌙 한여름 밤 안개</option>
+              <option value="frost">🫧 Soft Frost</option>
+            </optgroup>
+            <optgroup label="🎬 진한 · 딥 시네마">
+              <option value="teal">🎬 Teal &amp; Orange</option>
+              <option value="cherry">🍒 Cherry Velvet</option>
+              <option value="grunge">💿 Y2K Grunge Blue</option>
+              <option value="espresso">☕ Espresso Film</option>
+              <option value="noir">🖤 High-Contrast Noir</option>
+            </optgroup>
+            <optgroup label="🎞️ 필름 · 레트로">
+              <option value="youth">🌿 청춘 일본 필름</option>
+              <option value="cam87">📹 1987 캠코더</option>
+              <option value="digicam">📸 디카 플래시</option>
+              <option value="nostalgic">🌅 Nostalgic Glow</option>
+              <option value="candy">🍭 Candy Glow</option>
+              <option value="bw">◻️ 흑백 망점</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label class="f">필터 2 투명도 <span class="val" id="vCc2Amt">45%</span></label>
+          <input id="cc2Amt" type="range" min="0" max="100" value="45" />
+        </div>
+      </div>
+      <div>
+        <label class="f">필터 2 색감(틴트)</label>
+        <div class="swatches" id="cc2TintSwatches">
+          <button type="button" class="sw" data-c="#ff70b8" style="background:#ff70b8;"></button>
+          <button type="button" class="sw active" data-c="#82c4ff" style="background:#82c4ff;"></button>
+          <button type="button" class="sw" data-c="#afdecd" style="background:#afdecd;"></button>
+          <button type="button" class="sw" data-c="#f5cd87" style="background:#f5cd87;"></button>
+          <button type="button" class="sw" data-c="#c9a8ff" style="background:#c9a8ff;"></button>
+          <button type="button" class="sw" data-c="#fff4f9" style="background:#fff4f9;"></button>
+          <input id="cc2TintColor" type="color" value="#82c4ff" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div><label class="f">밝기 <span class="val" id="vF2Br">100%</span></label><input id="f2Br" type="range" min="60" max="150" value="100" /></div>
+        <div><label class="f">대비 <span class="val" id="vF2Co">100%</span></label><input id="f2Co" type="range" min="50" max="160" value="100" /></div>
+        <div><label class="f">채도 <span class="val" id="vF2Sa">100%</span></label><input id="f2Sa" type="range" min="0" max="200" value="100" /></div>
+        <div><label class="f">따뜻함(세피아) <span class="val" id="vF2Se">0%</span></label><input id="f2Se" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">색조 회전 <span class="val" id="vF2Hu">0°</span></label><input id="f2Hu" type="range" min="-180" max="180" value="0" /></div>
+        <div><label class="f">필름 입자 <span class="val" id="vF2Gr">0%</span></label><input id="f2Gr" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vF2Bl">0%</span></label><input id="f2Bl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vF2Fd">0%</span></label><input id="f2Fd" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">비네팅(가장자리) <span class="val" id="vF2Vg">0%</span></label><input id="f2Vg" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;padding-top:8px;border-top:1px dashed #e3e8f5;">
+        <input id="presetName" type="text" placeholder="필터 1+2 조합 이름 저장 (예: 사쿠야 핑크)" style="flex:1;min-width:140px;" />
+        <button type="button" class="btn primary" id="savePresetBtn">💾 조합 저장</button>
+      </div>
+      <div id="myPresetsWrap" class="pills"></div>
+      <p class="hint" id="cc2Desc">필터 2를 고르면 필터 1 위에 원하는 색감으로 따로 겹쳐져요!</p>
+    </div>
+  </details>
+
+  <!-- 3. 타이틀 · 폰트 · 컷아웃 -->
+  <details class="acc">
+    <summary>
+      <span>✨ 4. 타이틀 · 폰트 · 컷아웃 조절</span>
+      <span class="meta"><span id="sumTitle">LOVE · 단색</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div>
+        <label class="f">문구</label>
+        <input id="txt" type="text" value="LOVE" placeholder="비우면 도트·색감 필터만!" />
+      </div>
+      <div class="pills" id="modePills">
+        <button class="pill active" data-mode="solid">단색</button>
+        <button class="pill" data-mode="cutout">반전 컷아웃(뚫기)</button>
+        <button class="pill" data-mode="outline">아웃라인</button>
+        <button class="pill" data-mode="difference">반전 블렌드</button>
+        <button class="pill" data-mode="off">숨기기</button>
+      </div>
+      <div class="pills" id="emojiModePills">
+        <button class="pill active" data-emflat="1">🖤 이모지도 글자처럼 통일</button>
+        <button class="pill" data-emflat="0">🎨 이모지 원래 컬러 유지</button>
+      </div>
+      <div>
+        <label class="f">타이틀 · 도형 색상</label>
+        <div class="swatches" data-target="fg">
+          <button type="button" class="sw active" data-c="#151218" style="background:#151218"></button>
+          <button type="button" class="sw" data-c="#ffffff" style="background:#ffffff"></button>
+          <button type="button" class="sw" data-c="#ff5ca8" style="background:#ff5ca8"></button>
+          <button type="button" class="sw" data-c="#3b82f6" style="background:#3b82f6"></button>
+          <button type="button" class="sw" data-c="#a78bfa" style="background:#a78bfa"></button>
+          <button type="button" class="sw" data-c="#00e5ff" style="background:#00e5ff"></button>
+          <input id="fgColor" type="color" value="#151218" />
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="f">글자 크기 <span class="val" id="vFontSize">100%</span></label>
+          <input id="fontSize" type="range" min="35" max="200" value="100" />
+        </div>
+        <div>
+          <label class="f">자간 <span class="val" id="vTrack">4px</span></label>
+          <input id="track" type="range" min="-25" max="70" value="4" />
+        </div>
+        <div>
+          <label class="f">글자 투명도 <span class="val" id="vFgAlpha">90%</span></label>
+          <input id="fgAlpha" type="range" min="15" max="100" value="90" />
+        </div>
+        <div>
+          <label class="f">외곽선 굵기 <span class="val" id="vStrokeW">12px</span></label>
+          <input id="strokeW" type="range" min="3" max="40" value="12" />
+        </div>
+      </div>
+      <div>
+        <label class="f">오프라인 글자 변형 (폰 미리보기에서도 100% 적용!)</label>
+        <div class="pills" id="txPills">
+          <button class="pill active" data-sx="1" data-skew="0">기본</button>
+          <button class="pill" data-sx="0.6" data-skew="0">압축 포스터체</button>
+          <button class="pill" data-sx="1.4" data-skew="0">와이드 Y2K</button>
+          <button class="pill" data-sx="1.05" data-skew="-15">스피드 이탤릭</button>
+          <button class="pill" data-sx="0.8" data-skew="-8">매거진 기울임</button>
+        </div>
+      </div>
+      <div>
+        <label class="f">중앙 스티커 (원하는 이모지 · 기본 없음)</label>
+        <input id="stickerTxt" type="text" value="" placeholder="예: ❤️ ⭐ 🎀 🐱 (비우면 깔끔!)" style="margin-bottom:6px;" />
+        <div class="pills" id="stickerPills" style="margin-bottom:8px;">
+          <button type="button" class="pill active" data-sk="">없음</button>
+          <button type="button" class="pill" data-sk="★">★</button>
+          <button type="button" class="pill" data-sk="✦">✦</button>
+          <button type="button" class="pill" data-sk="♥">♥</button>
+          <button type="button" class="pill" data-sk="🎀">🎀</button>
+          <button type="button" class="pill" data-sk="🫧">🫧</button>
+          <button type="button" class="pill" data-sk="🐱">🐱</button>
+          <button type="button" class="pill" data-sk="🥐">🥐</button>
+          <button type="button" class="pill" data-sk="✨">✨</button>
+          <button type="button" class="pill" data-sk="🌙">🌙</button>
+        </div>
+        <div class="grid2">
+          <div><label class="f">스티커 크기 <span class="val" id="vShapeSize">105%</span></label><input id="shapeSize" type="range" min="25" max="220" value="105" /></div>
+          <div><label class="f">스티커 회전 <span class="val" id="vShapeRot">-12°</span></label><input id="shapeRot" type="range" min="-180" max="180" value="-12" /></div>
+          <div><label class="f">스티커 좌우 <span class="val" id="vShapeX">0%</span></label><input id="shapeX" type="range" min="-45" max="45" value="0" /></div>
+          <div><label class="f">스티커 상하 <span class="val" id="vShapeY">0%</span></label><input id="shapeY" type="range" min="-45" max="45" value="0" /></div>
+        </div>
+      </div>
+      <div>
+        <div class="fstatus" id="fontStatus">폰트 로딩 상태 확인 중…</div>
+        <div style="margin:7px 0;">
+          <label class="btn dark" style="display:inline-block;padding:6px 11px;font-size:11.5px;">
+            ➕ 내 폰트 파일(.ttf/.otf/.woff2) 직접 추가
+            <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2" hidden />
+          </label>
+        </div>
+        <div class="font-grid" id="fontGrid"></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- 4. 비율 & 저장 -->
+  <details class="acc">
+    <summary>
+      <span>💾 5. 비율 · 크로마키 저장 옵션</span>
+      <span class="meta"><span id="sumRatio">16:9 · 투명 PNG</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="pills" id="ratioPills">
+        <button class="pill active" data-w="1280" data-h="720" data-lb="orig">원본 비율</button>
+        <button class="pill" data-w="1280" data-h="720" data-lb="16:9">16:9 가로</button>
+        <button class="pill" data-w="1280" data-h="960" data-lb="4:3">4:3 캠코더</button>
+        <button class="pill" data-w="1080" data-h="1920" data-lb="9:16">9:16 릴스</button>
+        <button class="pill" data-w="1080" data-h="1440" data-lb="3:4">3:4 화보</button>
+        <button class="pill" data-w="1080" data-h="1080" data-lb="1:1">1:1 정사각</button>
+      </div>
+      <div>
+        <label class="f">저장 배경 (투명 PNG vs 크로마키)</label>
+        <select id="exportBg">
+          <option value="transparent">투명 PNG (캡컷에 바로 얹기 · 추천)</option>
+          <option value="#00ff00">그린 크로마키</option>
+          <option value="#000000">블랙 배경</option>
+          <option value="#ffffff">화이트 배경</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <!-- 5. 캠코더 날짜 · 청춘 자막 오버레이 -->
+  <details class="acc">
+    <summary>
+      <span>📹 6. 캠코더 날짜 · 청춘 자막 오버레이</span>
+      <span class="meta"><span id="sumHud">끄기</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="pills" id="hudPills">
+        <button class="pill active" data-hud="none">끄기</button>
+        <button class="pill" data-hud="cam">📹 1987 CAM 스탬프</button>
+        <button class="pill" data-hud="sub">🌙 청춘 한·일 자막</button>
+        <button class="pill" data-hud="both">둘 다</button>
+      </div>
+      <div class="grid2">
+        <div><label class="f">날짜</label><input id="hudDate" type="text" value="FEB.02:1987" /></div>
+        <div><label class="f">시간</label><input id="hudTime" type="text" value="PM 08:26" /></div>
+      </div>
+      <div><label class="f">자막 1줄 (위 · 일본어/영어)</label><input id="hudSub1" type="text" value="もし何もかもが永遠だったなら、" /></div>
+      <div><label class="f">자막 2줄 (아래 · 한국어)</label><input id="hudSub2" type="text" value="만약 모든 것이 영원했다면" /></div>
+    </div>
+  </details>
+  </div>
+  </div>
+</div>
+
+<script>
+const FONTS = [
+  { name: "Rubik Glitch", label: "글리치 그런지", s: "ABC" },
+  { name: "Oswald", label: "극볼드 임팩트", s: "ABC" },
+  { name: "Anton", label: "포스터 볼드", s: "ABC" },
+  { name: "Syne", label: "트렌디 와이드", s: "ABC" },
+  { name: "UnifrakturMaguntia", label: "고딕 블랙레터", s: "ABC" },
+  { name: "Cinzel Decorative", label: "화보 세리프", s: "ABC" },
+  { name: "Playfair Display", label: "매거진 세리프", s: "ABC" },
+  { name: "Cormorant Garamond", label: "몽환 이탤릭", s: "ABC", italic: true },
+  { name: "Press Start 2P", label: "Y2K 픽셀", s: "ABC", scale: 0.56 },
+  { name: "Silkscreen", label: "레트로 도트", s: "ABC", scale: 0.72 },
+  { name: "VT323", label: "CRT 터미널", s: "ABC", scale: 1.05 },
+  { name: "Black Han Sans", label: "한글 극볼드", s: "ABC" },
+  { name: "Gasoek One", label: "한글 임팩트", s: "ABC" },
+  { name: "Do Hyeon", label: "한글 레트로", s: "ABC" },
+  { name: "Bagel Fat One", label: "한글 버블", s: "ABC" },
+  { name: "Jua", label: "한글 주아", s: "ABC" },
+  { name: "Dongle", label: "한글 동글", s: "ABC", scale: 1.2 },
+  { name: "Single Day", label: "한글 싱글데이", s: "ABC" },
+  { name: "Sunflower", label: "한글 해바라기", s: "ABC" },
+  { name: "Gowun Dodum", label: "한글 고운돋움", s: "ABC" },
+  { name: "Stylish", label: "한글 스타일리시", s: "ABC" },
+  { name: "Song Myung", label: "한글 송명", s: "ABC" },
+  { name: "Gowun Batang", label: "한글 고운바탕", s: "ABC" },
+  { name: "Noto Serif KR", label: "한글 화보명조", s: "ABC" },
+  { name: "Gaegu", label: "한글 개구 손글씨", s: "ABC" },
+  { name: "Hi Melody", label: "한글 하이멜로디", s: "ABC" },
+  { name: "Cute Font", label: "한글 큐트", s: "ABC", scale: 1.15 },
+  { name: "Nanum Pen Script", label: "한글 나눔펜", s: "ABC", scale: 1.15 },
+  { name: "Poor Story", label: "한글 서툰이야기", s: "ABC" },
+  { name: "Yeon Sung", label: "한글 연성 캘리", s: "ABC" },
+  { name: "Dokdo", label: "한글 독도", s: "ABC" },
+  { name: "East Sea Dokdo", label: "한글 동해독도", s: "ABC", scale: 1.15 }
+];
+
+const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel: "사각 도트", diag: "대각선", checker: "체커", crt: "CRT선", none: "끄기" };
+const MODE_LABEL = { solid: "단색", cutout: "컷아웃", outline: "아웃라인", difference: "반전", off: "숨김" };
+const CC = {
+  blush: { lb: "Soft Blush", desc: "Soft Blush (Pink Dream): 밝기 +7, 대비 +2, 채도 +4, 페이드 +6, 핑크 틴트", br: 107, co: 102, sa: 104, se: 3, hu: 0, gr: 0, bl: 22, fd: 6, vg: 0, tintHex: "#ff70b8", tintAlpha: 0.22, mode: "screen" },
+  angel: { lb: "뽀샤시 엔젤", desc: "뽀샤시 엔젤 (강화 이중 오턴 글로우): 눈·윤곽은 선명하고 밝은 부분에 영롱한 2겹 엔젤 광채!", br: 112, co: 106, sa: 98, se: 2, hu: 0, gr: 8, bl: 100, fd: 10, vg: 0, tintHex: "#ffe6f4", tintAlpha: 0.32, mode: "screen" },
+  youth: { lb: "청춘 일본 필름", desc: "청춘 일본 필름 (Soft Vintage): 대비 -12, 채도 -14, 페이드 +14, 맑은 민트 하이라이트", br: 106, co: 88, sa: 86, se: 0, hu: -5, gr: 14, bl: 42, fd: 14, vg: 8, tintHex: "#b5e0cf", tintAlpha: 0.22, mode: "soft-light" },
+  cam87: { lb: "1987 캠코더", desc: "1987 캠코더 (chipscat 레시피): 채도 -18, 대비 -12, 온도 +12, 페이드 +20, 입자·비네팅", br: 102, co: 88, sa: 82, se: 24, hu: 0, gr: 44, bl: 26, fd: 20, vg: 52, tintHex: "#f0c980", tintAlpha: 0.22, mode: "soft-light" },
+  midsummer: { lb: "한여름 밤 안개", desc: "한여름 밤 안개 (Dream Haze): 밝기 +8, 대비 -16, 채도 -18, 페이드 +18, 하이라이트 블룸", br: 108, co: 84, sa: 82, se: 6, hu: 0, gr: 18, bl: 74, fd: 18, vg: 14, tintHex: "#f2eff7", tintAlpha: 0.24, mode: "screen" },
+  digicam: { lb: "디카 플래시", desc: "디카 플래시 (90s Camcorder): 살짝 그린·블루 틴트 + 밝은 피부 + 선명한 대비", br: 108, co: 110, sa: 90, se: 0, hu: 6, gr: 15, bl: 18, fd: 6, vg: 20, tintHex: "#cfe6c5", tintAlpha: 0.20, mode: "soft-light" },
+  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감 + 약한 하이라이트 글로우", br: 110, co: 96, sa: 92, se: 0, hu: 8, gr: 0, bl: 24, fd: 4, vg: 0, tintHex: "#82c4ff", tintAlpha: 0.24, mode: "screen" },
+  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow (Warm Film): 밝기 +4, 대비 +6, 온도 +10, 페이드 +8, 입자", br: 104, co: 106, sa: 88, se: 18, hu: 0, gr: 38, bl: 28, fd: 8, vg: 16, tintHex: "#ffd69e", tintAlpha: 0.20, mode: "soft-light" },
+  candy: { lb: "Candy Glow", desc: "Candy Glow: 대비 +10, 채도 +24, 부드러운 하이라이트 글로우", br: 106, co: 110, sa: 124, se: 0, hu: 0, gr: 0, bl: 32, fd: 4, vg: 0, tintHex: "#ff8cdc", tintAlpha: 0.22, mode: "overlay" },
+  milky: { lb: "Milky Soft", desc: "Milky Soft: 대비 -14, 페이드 +22, 우윳빛 투명 하이라이트", br: 110, co: 86, sa: 92, se: 0, hu: 0, gr: 0, bl: 46, fd: 22, vg: 0, tintHex: "#fffafd", tintAlpha: 0.30, mode: "screen" },
+  teal: { lb: "Teal & Orange", desc: "Teal & Orange (딥 시네마): 청록 깊은 그림자 + 따뜻한 피부 하이라이트 + S커브", br: 94, co: 122, sa: 114, se: 0, hu: 0, gr: 18, bl: 0, fd: 0, vg: 42, tintHex: "#0d4a5c", tintAlpha: 0, mode: "source-over", shTint: "#0d4a5c", hiTint: "#ffbe7d", splitMix: 0.36, scurve: 1 },
+  cherry: { lb: "Cherry Velvet", desc: "Cherry Velvet (딥 체리): 버건디 그림자 + 또렷한 립·눈매 + S커브", br: 94, co: 124, sa: 122, se: 0, hu: 0, gr: 20, bl: 0, fd: 0, vg: 48, tintHex: "#4a0c26", tintAlpha: 0, mode: "source-over", shTint: "#4a0c26", hiTint: "#ff9ab8", splitMix: 0.34, scurve: 1 },
+  grunge: { lb: "Y2K Grunge Blue", desc: "Y2K Grunge Blue: 채도 뺀 쿨 네이비 딥 톤 + 힙한 뮤비 색감", br: 95, co: 126, sa: 76, se: 0, hu: 0, gr: 28, bl: 0, fd: 0, vg: 38, tintHex: "#162d54", tintAlpha: 0, mode: "source-over", shTint: "#162d54", hiTint: "#b8d4f0", splitMix: 0.38, scurve: 1 },
+  espresso: { lb: "Espresso Film", desc: "Espresso Film: 진한 다크 초콜릿 그림자 + 골드 하이라이트 + 필름 입자", br: 93, co: 120, sa: 92, se: 18, hu: 0, gr: 32, bl: 0, fd: 0, vg: 46, tintHex: "#3b2314", tintAlpha: 0, mode: "source-over", shTint: "#3b2314", hiTint: "#f0c892", splitMix: 0.34, scurve: 1 },
+  noir: { lb: "High-Contrast Noir", desc: "High-Contrast Noir: 고대비 클래식 흑백 필름 화보 + S커브", br: 98, co: 148, sa: 0, se: 0, hu: 0, gr: 34, bl: 0, fd: 0, vg: 48, tintHex: "#111114", tintAlpha: 0, mode: "source-over", shTint: "#111114", hiTint: "#f2f2f5", splitMix: 0, scurve: 1 },
+  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, fd: 4, vg: 10, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
+  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
+};
+
+const PRESET_KEY = "cozyLabCustomPresets_v1";
+let customPresets = [];
+try { customPresets = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]") || []; } catch (e) { customPresets = []; }
+
+const st = {
+  w: 1280, h: 720, ratioLb: "orig", exportBg: "transparent",
+  dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
+  cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0,
+  cc2TintColor: "#82c4ff", f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0,
+  hud: "none", hudDate: "FEB.02:1987", hudTime: "PM 08:26", hudSub1: "もし何もかもが永遠だったなら、", hudSub2: "만약 모든 것이 영원했다면",
+  text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
+  fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
+  sticker: "", shapeSize: 105, shapeRot: -12, shapeX: 0, shapeY: 0,
+  font: FONTS[1], photo: null, pZoom: 100, pX: 0, pY: 0
+};
+
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+function updateSummaries() {
+  document.getElementById("sumDot").textContent = `${DOT_LABEL[st.dot]} · ${st.dotAlpha}%`;
+  document.getElementById("sumCc").textContent = `${CC[st.cc].lb} · ${st.ccAmt}%`;
+  const sc2El = document.getElementById("sumCc2");
+  if (sc2El) sc2El.textContent = (st.cc2 && st.cc2 !== "none" && CC[st.cc2]) ? `${CC[st.cc2].lb} · ${st.cc2Amt}%` : "사용 안 함";
+  document.getElementById("sumTitle").textContent = `${st.text || "없음"} · ${MODE_LABEL[st.mode]}`;
+  document.getElementById("sumRatio").textContent = `${st.ratioLb === "orig" ? "원본 비율" : st.ratioLb} · ${st.exportBg === "transparent" ? "투명 PNG" : "배경색"}`;
+}
+
+function updateFontStatus() {
+  const el = document.getElementById("fontStatus");
+  const loaded = [...document.fonts].filter(f => f.status === "loaded").length;
+  if (loaded > 0) {
+    el.className = "fstatus ok";
+    el.textContent = `✅ 외부/추가 폰트 ${loaded}개 적용 가능!`;
+  } else {
+    el.className = "fstatus warn";
+    el.textContent = "⚠️ 인앱 미리보기에서는 외부 폰트가 차단돼요! Safari로 열거나 위 '내 폰트 파일 추가'를 쓰시면 100% 바뀝니다.";
+  }
+}
+
+function renderFonts() {
+  const g = document.getElementById("fontGrid");
+  g.innerHTML = "";
+  FONTS.forEach(f => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fchip" + (st.font.name === f.name ? " active" : "");
+    b.innerHTML = `<div class="s" style="font-family:'${f.name}',sans-serif;${f.italic ? "font-style:italic;" : ""}">${f.s}</div><div class="n">${f.label}</div>`;
+    b.onclick = async () => {
+      st.font = f;
+      renderFonts();
+      try { await document.fonts.load(`900 80px "${f.name}"`); } catch (e) {}
+      updateFontStatus();
+      draw();
+    };
+    g.appendChild(b);
+  });
+}
+
+document.getElementById("fontFile").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const buf = await file.arrayBuffer();
+  const fam = "Custom_" + Date.now();
+  const ff = new FontFace(fam, buf);
+  await ff.load(); document.fonts.add(ff);
+  const f = { name: fam, label: file.name.replace(/\.[^.]+$/, ""), s: "ABC 가나" };
+  FONTS.unshift(f); st.font = f; renderFonts(); updateFontStatus(); draw();
+};
+
+function applyRatio(lb) {
+  st.ratioLb = lb;
+  const presets = {
+    "16:9": [1280, 720], "4:3": [1280, 960],
+    "9:16": [1080, 1920], "3:4": [1080, 1440], "1:1": [1080, 1080]
+  };
+  if (lb === "orig" && st.photo) {
+    const iw = st.photo.naturalWidth || st.photo.width;
+    const ih = st.photo.naturalHeight || st.photo.height;
+    const maxSide = 1440;
+    const sc = Math.min(1, maxSide / Math.max(iw, ih));
+    st.w = Math.max(320, Math.round(iw * sc));
+    st.h = Math.max(320, Math.round(ih * sc));
+  } else if (presets[lb]) {
+    [st.w, st.h] = presets[lb];
+  }
+  document.querySelectorAll("#quickRatioPills .pill").forEach(b => b.classList.toggle("active", b.dataset.qr === lb));
+  document.querySelectorAll("#ratioPills .pill").forEach(b => b.classList.toggle("active", b.dataset.lb === lb));
+}
+
+document.getElementById("photoInput").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image(); img.onload = () => {
+    st.photo = img; st.pZoom = 100; st.pX = 0; st.pY = 0;
+    document.getElementById("photoCtrl").style.display = "block";
+    document.getElementById("pZoom").value = 100; document.getElementById("vPZoom").textContent = "100%";
+    document.getElementById("pX").value = 0; document.getElementById("vPX").textContent = "0%";
+    document.getElementById("pY").value = 0; document.getElementById("vPY").textContent = "0%";
+    applyRatio("orig");
+    draw();
+  };
+  img.src = URL.createObjectURL(file);
+};
+document.getElementById("clearPhoto").onclick = () => {
+  st.photo = null;
+  document.getElementById("photoCtrl").style.display = "none";
+  draw();
+};
+document.getElementById("resetPhotoPos").onclick = () => {
+  st.pZoom = 100; st.pX = 0; st.pY = 0;
+  document.getElementById("pZoom").value = 100; document.getElementById("vPZoom").textContent = "100%";
+  document.getElementById("pX").value = 0; document.getElementById("vPX").textContent = "0%";
+  document.getElementById("pY").value = 0; document.getElementById("vPY").textContent = "0%";
+  draw();
+};
+
+function drawSampleBg(c) {
+  const g = c.createLinearGradient(0, 0, st.w, st.h);
+  g.addColorStop(0, "#ffd4ec"); g.addColorStop(0.5, "#efe2ff"); g.addColorStop(1, "#bfe3ff");
+  c.fillStyle = g; c.fillRect(0, 0, st.w, st.h);
+  const rg = c.createRadialGradient(st.w * 0.5, st.h * 0.42, 30, st.w * 0.5, st.h * 0.48, Math.min(st.w, st.h) * 0.62);
+  rg.addColorStop(0, "rgba(255,255,255,0.92)");
+  rg.addColorStop(0.5, "rgba(255,145,205,0.45)");
+  rg.addColorStop(1, "rgba(40,26,65,0.58)");
+  c.fillStyle = rg; c.fillRect(0, 0, st.w, st.h);
+}
+
+function buildDotLayer(baseCanvas) {
+  const dc = document.createElement("canvas"); dc.width = st.w; dc.height = st.h;
+  const c = dc.getContext("2d"); if (st.dot === "none") return dc;
+  const s = Math.max(4, st.dotSize);
+  c.fillStyle = st.dotColor; c.strokeStyle = st.dotColor;
+  if (st.dot === "halftone") {
+    const r = s * 0.34;
+    for (let y = 0; y < st.h + s; y += s) {
+      const off = (Math.floor(y / s) % 2) * (s / 2);
+      for (let x = -s; x < st.w + s; x += s) { c.beginPath(); c.arc(x + off, y, r, 0, Math.PI * 2); c.fill(); }
+    }
+  } else if (st.dot === "reactive" && baseCanvas) {
+    const tmp = document.createElement("canvas");
+    const gw = Math.ceil(st.w / s), gh = Math.ceil(st.h / s);
+    tmp.width = gw; tmp.height = gh;
+    const tc = tmp.getContext("2d"); tc.drawImage(baseCanvas, 0, 0, gw, gh);
+    const data = tc.getImageData(0, 0, gw, gh).data;
+    for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+      const i = (gy * gw + gx) * 4;
+      const lum = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+      const r = Math.max(0, (1 - lum) * s * 0.48);
+      if (r > 0.6) { c.beginPath(); c.arc(gx * s + s / 2, gy * s + s / 2, r, 0, Math.PI * 2); c.fill(); }
+    }
+  } else if (st.dot === "pixel") {
+    const box = Math.max(2, s * 0.5);
+    for (let y = 0; y < st.h; y += s) for (let x = 0; x < st.w; x += s) c.fillRect(x, y, box, box);
+  } else if (st.dot === "diag") {
+    c.lineWidth = Math.max(1.5, s * 0.22);
+    for (let d = -st.h; d < st.w + st.h; d += s) { c.beginPath(); c.moveTo(d, 0); c.lineTo(d + st.h, st.h); c.stroke(); }
+  } else if (st.dot === "checker") {
+    for (let y = 0; y < st.h; y += s) for (let x = 0; x < st.w; x += s) if (((x / s) + (y / s)) % 2 === 0) c.fillRect(x, y, s, s);
+  } else if (st.dot === "crt") {
+    const h = Math.max(2, s * 0.36);
+    for (let y = 0; y < st.h; y += s) c.fillRect(0, y, st.w, h);
+  }
+  return dc;
+}
+
+function drawShape(c, type, r) {
+  c.beginPath();
+  if (type === "star5") {
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI / 5) * i - Math.PI / 2, rad = i % 2 === 0 ? r : r * 0.4;
+      if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    c.closePath();
+  } else if (type === "sparkle4") {
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI / 4) * i - Math.PI / 2, rad = i % 2 === 0 ? r : r * 0.22;
+      if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    c.closePath();
+  } else if (type === "heart") {
+    const s = r * 0.055;
+    c.moveTo(0, s * 6);
+    c.bezierCurveTo(s * 16, -s * 4, s * 14, -s * 18, 0, -s * 7);
+    c.bezierCurveTo(-s * 14, -s * 18, -s * 16, -s * 4, 0, s * 6);
+    c.closePath();
+  }
+}
+
+function splitGraphemes(text) {
+  if (!text) return [];
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(s => s.segment);
+  }
+  return Array.from(text);
+}
+
+function drawSpaced(c, text, track, isStroke) {
+  const chars = splitGraphemes(text);
+  if (!chars.length) return;
+  const widths = chars.map(ch => c.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + Math.max(0, chars.length - 1) * track;
+  let x = -total / 2;
+  chars.forEach((ch, i) => {
+    if (isStroke) c.strokeText(ch, x + widths[i] / 2, 0);
+    else c.fillText(ch, x + widths[i] / 2, 0);
+    x += widths[i] + track;
+  });
+}
+
+function buildTitleLayer() {
+  const oc = document.createElement("canvas"); oc.width = st.w; oc.height = st.h;
+  if (st.mode === "off") return oc;
+  const c = oc.getContext("2d");
+  const minS = Math.min(st.w, st.h);
+  const px = Math.round(minS * 0.56 * (st.fontSize / 100) * (st.font.scale || 1));
+
+  // Render raw content (text + emojis + shape) onto mask canvas first
+  const raw = document.createElement("canvas"); raw.width = st.w; raw.height = st.h;
+  const rc = raw.getContext("2d");
+  const drawAll = (t) => {
+    if (st.sticker && st.sticker.trim()) {
+      t.save();
+      t.translate(st.w / 2 + (st.shapeX / 100) * st.w, st.h / 2 + (st.shapeY / 100) * st.h);
+      t.rotate((st.shapeRot * Math.PI) / 180);
+      const spx = Math.round(minS * 0.54 * (st.shapeSize / 100));
+      t.font = `900 ${spx}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+      t.textAlign = "center"; t.textBaseline = "middle";
+      t.fillText(st.sticker.trim(), 0, 0);
+      t.restore();
+    }
+    t.save();
+    t.translate(st.w / 2, st.h / 2 + px * 0.04);
+    t.transform(st.sx, 0, Math.tan((st.skew * Math.PI) / 180), 1, 0, 0);
+    t.font = `${st.font.italic ? "italic " : ""}900 ${px}px "${st.font.name}", Impact, "Apple Color Emoji", sans-serif`;
+    t.textAlign = "center"; t.textBaseline = "middle";
+    drawSpaced(t, st.text, st.track * (minS / 720), false);
+    t.restore();
+  };
+  rc.fillStyle = st.fgColor;
+  drawAll(rc);
+
+  // Build flat single-color silhouette mask (turns ALL emojis into flat solid letter-matching shapes!)
+  const flat = document.createElement("canvas"); flat.width = st.w; flat.height = st.h;
+  const fc = flat.getContext("2d");
+  fc.drawImage(raw, 0, 0);
+  fc.globalCompositeOperation = "source-in";
+  fc.fillStyle = st.fgColor;
+  fc.fillRect(0, 0, st.w, st.h);
+  fc.globalCompositeOperation = "source-over";
+
+  if (st.mode === "cutout") {
+    c.fillStyle = st.fgColor; c.fillRect(0, 0, st.w, st.h);
+    c.globalCompositeOperation = "destination-out";
+    c.drawImage(flat, 0, 0);
+    c.globalCompositeOperation = "source-over";
+  } else if (st.mode === "outline") {
+    // True silhouette outline that works on BOTH letters AND emojis!
+    const r = Math.max(2, st.strokeW / 2);
+    const steps = 16;
+    for (let i = 0; i < steps; i++) {
+      const a = (Math.PI * 2 * i) / steps;
+      c.drawImage(flat, Math.cos(a) * r, Math.sin(a) * r);
+    }
+    c.globalCompositeOperation = "destination-out";
+    c.drawImage(flat, 0, 0);
+    c.globalCompositeOperation = "source-over";
+  } else {
+    // solid or difference: flat silhouette makes emoji match letters 100%, or keep original color if toggled
+    c.drawImage(st.emFlat ? flat : raw, 0, 0);
+  }
+  return oc;
+}
+
+function draw() {
+  cv.width = st.w; cv.height = st.h;
+  const base = document.createElement("canvas"); base.width = st.w; base.height = st.h;
+  const bc = base.getContext("2d");
+  const r = CC[st.cc], amt = st.ccAmt / 100;
+  const r2 = (st.cc2 && st.cc2 !== "none" && CC[st.cc2]) ? CC[st.cc2] : null;
+  const m2 = r2 ? (st.cc2Amt / 100) : 0;
+  const effBr = st.fBr + (r2 ? (st.f2Br - 100) * m2 : 0);
+  const effCo = st.fCo + (r2 ? (st.f2Co - 100) * m2 : 0);
+  const effSa = st.fSa + (r2 ? (st.f2Sa - 100) * m2 : 0);
+  const effSe = Math.max(0, st.fSe + (r2 ? st.f2Se * m2 : 0));
+  const effHu = st.fHu + (r2 ? st.f2Hu * m2 : 0);
+  const effGr = Math.min(100, st.fGr + (r2 ? st.f2Gr * m2 : 0));
+  const effBl = Math.min(100, st.fBl + (r2 ? st.f2Bl * m2 : 0));
+  const effFd = Math.min(100, (st.fFd || 0) + (r2 ? (st.f2Fd || 0) * m2 : 0));
+  const effVg = Math.min(100, st.fVg + (r2 ? st.f2Vg * m2 : 0));
+  bc.save();
+  bc.filter = `brightness(${effBr / 100}) contrast(${effCo / 100}) saturate(${effSa / 100}) sepia(${effSe / 100}) hue-rotate(${effHu}deg)`;
+  if (st.photo) {
+    const img = st.photo;
+    const sc = Math.max(st.w / img.width, st.h / img.height) * (st.pZoom / 100);
+    const dw = img.width * sc, dh = img.height * sc;
+    const ox = (st.pX / 100) * st.w;
+    const oy = (st.pY / 100) * st.h;
+    bc.drawImage(img, (st.w - dw) / 2 + ox, (st.h - dh) / 2 + oy, dw, dh);
+  } else {
+    drawSampleBg(bc);
+  }
+  bc.restore();
+  const hex2rgba = (hx, al) => {
+    const n = parseInt((hx || "#ff70b8").replace("#", ""), 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${al})`;
+  };
+  if (amt > 0 && r.tintAlpha > 0) {
+    bc.save(); bc.globalAlpha = amt; bc.globalCompositeOperation = r.mode;
+    bc.fillStyle = hex2rgba(st.ccTintColor || r.tintHex, r.tintAlpha); bc.fillRect(0, 0, st.w, st.h); bc.restore();
+  }
+  if (r2 && r2.tintAlpha > 0 && m2 > 0) {
+    bc.save(); bc.globalAlpha = m2; bc.globalCompositeOperation = r2.mode;
+    bc.fillStyle = hex2rgba(st.cc2TintColor || r2.tintHex, r2.tintAlpha); bc.fillRect(0, 0, st.w, st.h); bc.restore();
+  }
+  if (effGr > 0) {
+    const gAmt = effGr / 100;
+    bc.fillStyle = `rgba(255,255,255,${0.32 * gAmt})`;
+    for (let i = 0; i < Math.round(6000 * gAmt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
+  }
+  if (r.scurve || (r2 && r2.scurve) || (r.splitMix > 0) || (r2 && r2.splitMix > 0)) {
+    const id = bc.getImageData(0, 0, st.w, st.h);
+    const px = id.data;
+    const hexRgb = h => [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255];
+    const hasSp1 = r.splitMix > 0 && r.shTint && r.hiTint;
+    const sc1 = hasSp1 ? hexRgb(r.shTint) : null;
+    const hc1 = hasSp1 ? hexRgb(r.hiTint) : null;
+    const sm1 = hasSp1 ? r.splitMix : 0;
+    const hasSp2 = r2 && m2 > 0 && r2.splitMix > 0 && r2.shTint && r2.hiTint;
+    const sc2 = hasSp2 ? hexRgb(r2.shTint) : null;
+    const hc2 = hasSp2 ? hexRgb(r2.hiTint) : null;
+    const sm2 = hasSp2 ? r2.splitMix * m2 : 0;
+    const doSC = Boolean(r.scurve || (r2 && r2.scurve && m2 > 0.1));
+    for (let i = 0; i < px.length; i += 4) {
+      let R = px[i]/255, G = px[i+1]/255, B = px[i+2]/255;
+      const lum = 0.299*R + 0.587*G + 0.114*B;
+      const shW = Math.max(0, Math.min(1, 1 - lum * 1.4));
+      const hiW = Math.max(0, Math.min(1, (lum - 0.35) * 1.5));
+      if (sm1 > 0) {
+        const aS = shW * sm1, aH = hiW * sm1 * 0.65;
+        R = R*(1-aS) + Math.min(1, R*sc1[0]*1.45)*aS;
+        G = G*(1-aS) + Math.min(1, G*sc1[1]*1.45)*aS;
+        B = B*(1-aS) + Math.min(1, B*sc1[2]*1.45)*aS;
+        R = R*(1-aH) + (1-(1-R)*(1-hc1[0]))*aH;
+        G = G*(1-aH) + (1-(1-G)*(1-hc1[1]))*aH;
+        B = B*(1-aH) + (1-(1-B)*(1-hc1[2]))*aH;
+      }
+      if (sm2 > 0) {
+        const aS = shW * sm2, aH = hiW * sm2 * 0.65;
+        R = R*(1-aS) + Math.min(1, R*sc2[0]*1.45)*aS;
+        G = G*(1-aS) + Math.min(1, G*sc2[1]*1.45)*aS;
+        B = B*(1-aS) + Math.min(1, B*sc2[2]*1.45)*aS;
+        R = R*(1-aH) + (1-(1-R)*(1-hc2[0]))*aH;
+        G = G*(1-aH) + (1-(1-G)*(1-hc2[1]))*aH;
+        B = B*(1-aH) + (1-(1-B)*(1-hc2[2]))*aH;
+      }
+      if (doSC) {
+        R = Math.max(0, Math.min(1, R - 0.06*Math.sin(2*Math.PI*R)));
+        G = Math.max(0, Math.min(1, G - 0.06*Math.sin(2*Math.PI*G)));
+        B = Math.max(0, Math.min(1, B - 0.06*Math.sin(2*Math.PI*B)));
+      }
+      px[i] = Math.round(R*255); px[i+1] = Math.round(G*255); px[i+2] = Math.round(B*255);
+    }
+    bc.putImageData(id, 0, 0);
+  }
+  if (effBl > 0) {
+    // True Highlight-Threshold Orton / Halation Glow (keeps eyes/hair sharp, only blooms bright highlights!)
+    const gw = Math.max(120, Math.round(st.w * 0.5));
+    const gh = Math.max(120, Math.round(st.h * 0.5));
+    const hi = document.createElement("canvas"); hi.width = gw; hi.height = gh;
+    const hic = hi.getContext("2d");
+    hic.drawImage(base, 0, 0, gw, gh);
+    const id = hic.getImageData(0, 0, gw, gh);
+    const px = id.data;
+    const gCurve = Math.pow(effBl / 100, 0.68);
+    const thr = Math.round(168 - (gCurve * 68)); // perceptually even threshold
+    for (let i = 0; i < px.length; i += 4) {
+      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      if (lum < thr) {
+        px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = 0;
+      } else {
+        const wgt = Math.min(1, (lum - thr) / Math.max(1, 255 - thr));
+        px[i + 3] = Math.round(255 * Math.pow(wgt, 1.35));
+      }
+    }
+    hic.putImageData(id, 0, 0);
+    const bl = document.createElement("canvas"); bl.width = gw; bl.height = gh;
+    const blc = bl.getContext("2d");
+    blc.filter = `blur(${Math.round(6 + gCurve * 14)}px)`;
+    blc.drawImage(hi, 0, 0);
+    const bl2 = document.createElement("canvas"); bl2.width = gw; bl2.height = gh;
+    const bl2c = bl2.getContext("2d");
+    bl2c.filter = `blur(${Math.round(18 + gCurve * 32)}px)`;
+    bl2c.drawImage(hi, 0, 0);
+    bc.save();
+    bc.globalCompositeOperation = "screen";
+    bc.globalAlpha = gCurve * 0.96;
+    bc.drawImage(bl, 0, 0, st.w, st.h);
+    bc.globalAlpha = gCurve * 0.62;
+    bc.drawImage(bl2, 0, 0, st.w, st.h);
+    bc.restore();
+  }
+  if (effFd > 0) {
+    // True CapCut Fade (lifted milky blacks without washing highlights!)
+    bc.save();
+    bc.globalCompositeOperation = "lighten";
+    const lift = Math.round(effFd * 0.72);
+    bc.fillStyle = `rgb(${lift + 4},${lift},${lift + 6})`;
+    bc.fillRect(0, 0, st.w, st.h);
+    bc.restore();
+  }
+  if (effVg > 0) {
+    const vg = bc.createRadialGradient(st.w / 2, st.h / 2, Math.min(st.w, st.h) * 0.28, st.w / 2, st.h / 2, Math.max(st.w, st.h) * 0.68);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, `rgba(10,8,6,${0.72 * (effVg / 100)})`);
+    bc.fillStyle = vg;
+    bc.fillRect(0, 0, st.w, st.h);
+  }
+
+  ctx.clearRect(0, 0, st.w, st.h);
+  ctx.drawImage(base, 0, 0);
+
+  if (st.hud !== "none") {
+    const minS = Math.min(st.w, st.h);
+    ctx.save();
+    if (st.hud === "cam" || st.hud === "both") {
+      const fpx = Math.max(18, Math.round(minS * 0.048));
+      ctx.font = `700 ${fpx}px "VT323", "Courier New", monospace`;
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#e8f2a8";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("CAM", minS * 0.04, minS * 0.04);
+      ctx.fillStyle = "#f8f9ec";
+      ctx.textAlign = "right";
+      ctx.fillText("SP ▶", st.w - minS * 0.04, minS * 0.04);
+      ctx.fillText("-00:06:21", st.w - minS * 0.04, minS * 0.04 + fpx * 1.05);
+      ctx.textBaseline = "bottom";
+      ctx.textAlign = "left";
+      ctx.fillText(st.hudDate || "", minS * 0.04, st.h - minS * 0.04);
+      ctx.textAlign = "right";
+      ctx.fillText(st.hudTime || "", st.w - minS * 0.04, st.h - minS * 0.04);
+    }
+    if (st.hud === "sub" || st.hud === "both") {
+      const s1 = Math.max(16, Math.round(minS * 0.042));
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${s1}px "Gowun Batang", "Apple SD Gothic Neo", sans-serif`;
+      const yBase = st.h - minS * (st.hud === "both" ? 0.12 : 0.065);
+      if (st.hudSub2) {
+        ctx.strokeText(st.hudSub2, st.w / 2, yBase);
+        ctx.fillText(st.hudSub2, st.w / 2, yBase);
+      }
+      if (st.hudSub1) {
+        ctx.strokeText(st.hudSub1, st.w / 2, yBase - s1 * 1.28);
+        ctx.fillText(st.hudSub1, st.w / 2, yBase - s1 * 1.28);
+      }
+    }
+    ctx.restore();
+  }
+
+  if (st.dot !== "none") {
+    ctx.save(); ctx.globalAlpha = st.dotAlpha / 100; ctx.globalCompositeOperation = st.dotBlend;
+    ctx.drawImage(buildDotLayer(base), 0, 0); ctx.restore();
+  }
+  if (st.mode !== "off") {
+    ctx.save();
+    if (st.mode === "difference") ctx.globalCompositeOperation = "difference";
+    ctx.globalAlpha = st.fgAlpha / 100;
+    ctx.drawImage(buildTitleLayer(), 0, 0);
+    ctx.restore();
+  }
+  updateSummaries();
+}
+
+function dl(c, name) {
+  const a = document.createElement("a"); a.download = name; a.href = c.toDataURL("image/png"); a.click();
+}
+function wrapBg(srcCanvas, alpha) {
+  const out = document.createElement("canvas"); out.width = st.w; out.height = st.h;
+  const c = out.getContext("2d");
+  if (st.exportBg !== "transparent") { c.fillStyle = st.exportBg; c.fillRect(0, 0, st.w, st.h); }
+  c.globalAlpha = alpha; c.drawImage(srcCanvas, 0, 0);
+  return out;
+}
+document.getElementById("saveDot").onclick = () => dl(wrapBg(buildDotLayer(cv), st.dotAlpha / 100), `cozy-dot-${st.dot}.png`);
+document.getElementById("saveTitle").onclick = () => dl(wrapBg(buildTitleLayer(), st.fgAlpha / 100), `cozy-title-${st.mode}.png`);
+document.getElementById("saveFull").onclick = () => dl(cv, `cozy-edit-${st.ratioLb.replace(":","x")}.png`);
+
+function pills(id, fn) {
+  const w = document.getElementById(id);
+  if (!w) return;
+  w.querySelectorAll(".pill").forEach(b => b.onclick = () => {
+    w.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+    b.classList.add("active"); fn(b); draw();
+  });
+}
+pills("dotPills", b => st.dot = b.dataset.dot);
+function syncFilterSliders() {
+  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fFd","vFFd","%"],["fVg","vFVg","%"]];
+  map.forEach(([id, vid, suf]) => {
+    document.getElementById(id).value = st[id];
+    document.getElementById(vid).textContent = st[id] + suf;
+  });
+}
+function syncFilter2Sliders() {
+  const map = [["f2Br","vF2Br","%"],["f2Co","vF2Co","%"],["f2Sa","vF2Sa","%"],["f2Se","vF2Se","%"],["f2Hu","vF2Hu","°"],["f2Gr","vF2Gr","%"],["f2Bl","vF2Bl","%"],["f2Fd","vF2Fd","%"],["f2Vg","vF2Vg","%"]];
+  map.forEach(([id, vid, suf]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = st[id];
+    const vl = document.getElementById(vid);
+    if (vl) vl.textContent = st[id] + suf;
+  });
+}
+
+function setDotSizeUI(val) {
+  const n = Math.max(2, Math.min(60, Math.round(Number(val) || 14)));
+  st.dotSize = n;
+  document.getElementById("dotSize").value = n;
+  document.getElementById("dotSizeNum").value = n;
+  document.getElementById("vDotSize").textContent = n + "px";
+}
+document.getElementById("dotMinus").onclick = () => { setDotSizeUI(st.dotSize - 1); draw(); };
+document.getElementById("dotPlus").onclick = () => { setDotSizeUI(st.dotSize + 1); draw(); };
+document.getElementById("dotSizeNum").oninput = (e) => {
+  const v = parseInt(e.target.value, 10);
+  if (!isNaN(v) && v >= 2 && v <= 60) { st.dotSize = v; document.getElementById("vDotSize").textContent = v + "px"; draw(); }
+};
+document.getElementById("dotSizeNum").onblur = (e) => { setDotSizeUI(e.target.value); draw(); };
+
+function renderCustomPresets() {
+  const wrap = document.getElementById("myPresetsWrap");
+  wrap.innerHTML = "";
+  customPresets.forEach((p, idx) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "pill";
+    chip.innerHTML = `⭐ ${p.name} <span data-del="${idx}" style="margin-left:5px;color:#ff5ca8;">✕</span>`;
+    chip.onclick = (ev) => {
+      if (ev.target && ev.target.dataset && ev.target.dataset.del !== undefined) {
+        customPresets.splice(+ev.target.dataset.del, 1);
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
+        renderCustomPresets();
+        return;
+      }
+      st.cc = p.cc || "blush";
+      st.ccAmt = p.ccAmt ?? 70;
+      st.cc2 = p.cc2 || "none";
+      st.cc2Amt = p.cc2Amt ?? 45;
+      st.ccTintColor = p.ccTintColor || CC[st.cc].tintHex || "#ff70b8";
+      document.getElementById("cc2Sel").value = st.cc2;
+      document.getElementById("cc2Amt").value = st.cc2Amt;
+      document.getElementById("vCc2Amt").textContent = st.cc2Amt + "%";
+      document.getElementById("ccTintColor").value = st.ccTintColor;
+      const c1Sel = document.getElementById("cc1Sel");
+      if (c1Sel) c1Sel.value = st.cc;
+      const c1Top = document.getElementById("ccAmtTop");
+      if (c1Top) { c1Top.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
+      st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
+      st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
+      st.fBl = p.fBl ?? 0; st.fFd = p.fFd ?? 0; st.fVg = p.fVg ?? 0;
+      st.cc2TintColor = p.cc2TintColor || "#82c4ff";
+      st.f2Br = p.f2Br ?? 100; st.f2Co = p.f2Co ?? 100; st.f2Sa = p.f2Sa ?? 100; st.f2Se = p.f2Se ?? 0; st.f2Hu = p.f2Hu ?? 0; st.f2Gr = p.f2Gr ?? 0; st.f2Bl = p.f2Bl ?? 0; st.f2Fd = p.f2Fd ?? 0; st.f2Vg = p.f2Vg ?? 0;
+      syncFilter2Sliders();
+      st.dot = p.dot || st.dot; st.dotAlpha = p.dotAlpha ?? st.dotAlpha;
+      st.dotColor = p.dotColor || st.dotColor; st.dotBlend = p.dotBlend || st.dotBlend;
+      setDotSizeUI(p.dotSize ?? st.dotSize);
+      document.getElementById("ccAmt").value = st.ccAmt;
+      document.getElementById("vCcAmt").textContent = st.ccAmt + "%";
+      document.getElementById("dotAlpha").value = st.dotAlpha;
+      document.getElementById("vDotAlpha").textContent = st.dotAlpha + "%";
+      document.getElementById("dotColor").value = st.dotColor;
+      document.getElementById("dotBlend").value = st.dotBlend;
+      syncFilterSliders();
+      document.getElementById("ccDesc").textContent = `내 저장 필터 적용됨: ${p.name}`;
+      draw();
+    };
+    wrap.appendChild(chip);
+  });
+}
+document.getElementById("savePresetBtn").onclick = () => {
+  const input = document.getElementById("presetName");
+  const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
+  customPresets.push({
+    name, cc: st.cc, ccAmt: st.ccAmt, cc2: st.cc2, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg,
+    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg,
+    dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
+  });
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
+  input.value = "";
+  document.getElementById("ccDesc").textContent = `✅ '${name}' 저장 완료! 다음 방문에도 그대로 남아 있어요.`;
+  renderCustomPresets();
+};
+
+document.getElementById("cc2Sel").onchange = e => {
+  st.cc2 = e.target.value;
+  const r2 = CC[st.cc2] || CC.none;
+  st.f2Br = r2.br; st.f2Co = r2.co; st.f2Sa = r2.sa; st.f2Se = r2.se; st.f2Hu = r2.hu;
+  st.f2Gr = r2.gr; st.f2Bl = r2.bl ?? 0; st.f2Fd = r2.fd ?? 0; st.f2Vg = r2.vg ?? 0;
+  st.cc2TintColor = r2.tintHex || "#82c4ff";
+  const t2 = document.getElementById("cc2TintColor");
+  if (t2) t2.value = st.cc2TintColor;
+  document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.cc2TintColor));
+  const d2 = document.getElementById("cc2Desc");
+  if (d2) d2.textContent = st.cc2 === "none" ? "필터 2를 고르면 필터 1 위에 원하는 색감으로 따로 겹쳐져요!" : r2.desc;
+  syncFilter2Sliders();
+  syncQuickToggleUI();
+  draw();
+};
+document.querySelectorAll("#cc2TintSwatches .sw").forEach(sw => {
+  sw.onclick = () => {
+    st.cc2TintColor = sw.dataset.c;
+    document.getElementById("cc2TintColor").value = st.cc2TintColor;
+    document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.toggle("active", s === sw));
+    draw();
+  };
+});
+document.getElementById("cc2TintColor").oninput = e => {
+  st.cc2TintColor = e.target.value;
+  document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.remove("active"));
+  draw();
+};
+rng("f2Br", "vF2Br", "f2Br", "%"); rng("f2Co", "vF2Co", "f2Co", "%"); rng("f2Sa", "vF2Sa", "f2Sa", "%");
+rng("f2Se", "vF2Se", "f2Se", "%"); rng("f2Hu", "vF2Hu", "f2Hu", "°"); rng("f2Gr", "vF2Gr", "f2Gr", "%");
+rng("f2Bl", "vF2Bl", "f2Bl", "%"); rng("f2Fd", "vF2Fd", "f2Fd", "%"); rng("f2Vg", "vF2Vg", "f2Vg", "%");
+rng("cc2Amt", "vCc2Amt", "cc2Amt", "%");
+document.querySelectorAll("#ccTintSwatches .sw").forEach(sw => {
+  sw.onclick = () => {
+    st.ccTintColor = sw.dataset.c;
+    document.getElementById("ccTintColor").value = st.ccTintColor;
+    document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s === sw));
+    draw();
+  };
+});
+document.getElementById("ccTintColor").oninput = e => {
+  st.ccTintColor = e.target.value;
+  document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.remove("active"));
+  draw();
+};
+pills("modePills", b => st.mode = b.dataset.mode);
+pills("emojiModePills", b => st.emFlat = b.dataset.emflat === "1");
+pills("txPills", b => { st.sx = +b.dataset.sx; st.skew = +b.dataset.skew; });
+const skInput = document.getElementById("stickerTxt");
+skInput.oninput = e => {
+  st.sticker = e.target.value;
+  document.querySelectorAll("#stickerPills .pill").forEach(b => b.classList.toggle("active", b.dataset.sk === st.sticker));
+  draw();
+};
+pills("stickerPills", b => {
+  st.sticker = b.dataset.sk;
+  skInput.value = b.dataset.sk;
+});
+pills("ratioPills", b => applyRatio(b.dataset.lb));
+pills("quickRatioPills", b => applyRatio(b.dataset.qr));
+
+document.querySelectorAll(".swatches").forEach(sw => {
+  const target = sw.dataset.target;
+  sw.querySelectorAll(".sw").forEach(btn => btn.onclick = () => {
+    sw.querySelectorAll(".sw").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    if (target === "dot") { st.dotColor = btn.dataset.c; document.getElementById("dotColor").value = btn.dataset.c; }
+    else { st.fgColor = btn.dataset.c; document.getElementById("fgColor").value = btn.dataset.c; }
+    draw();
+  });
+});
+
+document.getElementById("dotColor").oninput = e => { st.dotColor = e.target.value; draw(); };
+document.getElementById("fgColor").oninput = e => { st.fgColor = e.target.value; draw(); };
+document.getElementById("dotBlend").onchange = e => { st.dotBlend = e.target.value; draw(); };
+document.getElementById("exportBg").onchange = e => { st.exportBg = e.target.value; updateSummaries(); };
+document.getElementById("txt").oninput = e => { st.text = e.target.value; draw(); };
+
+function rng(id, vid, key, suf) {
+  const el = document.getElementById(id);
+  el.oninput = () => { st[key] = +el.value; document.getElementById(vid).textContent = el.value + suf; draw(); };
+}
+rng("dotSize", "vDotSize", "dotSize", "px");
+rng("dotAlpha", "vDotAlpha", "dotAlpha", "%");
+rng("ccAmt", "vCcAmt", "ccAmt", "%");
+rng("fBr", "vFBr", "fBr", "%");
+rng("fCo", "vFCo", "fCo", "%");
+rng("fSa", "vFSa", "fSa", "%");
+rng("fSe", "vFSe", "fSe", "%");
+rng("fHu", "vFHu", "fHu", "°");
+rng("fGr", "vFGr", "fGr", "%");
+rng("fBl", "vFBl", "fBl", "%");
+rng("fFd", "vFFd", "fFd", "%");
+rng("fVg", "vFVg", "fVg", "%");
+pills("hudPills", b => {
+  st.hud = b.dataset.hud;
+  const lb = { none: "끄기", cam: "1987 CAM", sub: "청춘 자막", both: "둘 다" };
+  document.getElementById("sumHud").textContent = lb[st.hud] || "끄기";
+});
+["hudDate","hudTime","hudSub1","hudSub2"].forEach(id => {
+  document.getElementById(id).oninput = e => { st[id] = e.target.value; draw(); };
+});
+rng("fontSize", "vFontSize", "fontSize", "%");
+rng("track", "vTrack", "track", "px");
+rng("fgAlpha", "vFgAlpha", "fgAlpha", "%");
+rng("strokeW", "vStrokeW", "strokeW", "px");
+rng("shapeSize", "vShapeSize", "shapeSize", "%");
+rng("shapeRot", "vShapeRot", "shapeRot", "°");
+rng("shapeX", "vShapeX", "shapeX", "%");
+rng("shapeY", "vShapeY", "shapeY", "%");
+rng("pZoom", "vPZoom", "pZoom", "%");
+rng("pX", "vPX", "pX", "%");
+rng("pY", "vPY", "pY", "%");
+
+let savedSnap = { dot: "halftone", cc: null, mode: "solid", hud: "cam" };
+function syncQuickToggleUI() {
+  const dOff = st.dot === "none";
+  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0;
+  const tOff = st.mode === "off";
+  const hOff = st.hud === "none";
+  const bD = document.getElementById("offDotBtn");
+  const bC = document.getElementById("offCcBtn");
+  const bT = document.getElementById("offTitleBtn");
+  const bH = document.getElementById("offHudBtn");
+  const bA = document.getElementById("resetAllBtn");
+  bD.textContent = dOff ? "● 도트 켜기" : "● 도트 끄기"; bD.classList.toggle("active", dOff);
+  bC.textContent = cOff ? "🎨 색감 켜기" : "🎨 색감 끄기"; bC.classList.toggle("active", cOff);
+  bT.textContent = tOff ? "✨ 글자 켜기" : "✨ 글자 끄기"; bT.classList.toggle("active", tOff);
+  bH.textContent = hOff ? "📹 자막/CAM 켜기" : "📹 자막/CAM 끄기"; bH.classList.toggle("active", hOff);
+  const allOff = dOff && cOff && tOff && hOff;
+  bA.textContent = allOff ? "🔄 전체 복구" : "🔄 전체 끄기";
+}
+function doToggleDot() {
+  if (st.dot !== "none") {
+    savedSnap.dot = st.dot;
+    st.dot = "none";
+  } else {
+    st.dot = savedSnap.dot || "halftone";
+  }
+  document.querySelectorAll("#dotPills .pill").forEach(b => b.classList.toggle("active", b.dataset.dot === st.dot));
+  syncQuickToggleUI();
+}
+function doToggleCc() {
+  const isOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0;
+  if (!isOff) {
+    savedSnap.cc = { cc: st.cc, cc2: st.cc2, ccAmt: st.ccAmt, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg };
+    st.cc = "none"; st.cc2 = "none"; st.ccAmt = 0; st.cc2Amt = 0;
+    st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fFd = 0; st.fVg = 0; st.f2Br = 100; st.f2Co = 100; st.f2Sa = 100; st.f2Se = 0; st.f2Hu = 0; st.f2Gr = 0; st.f2Bl = 0; st.f2Fd = 0; st.f2Vg = 0;
+  } else {
+    const p = savedSnap.cc || { cc: "blush", cc2: "none", ccAmt: 70, cc2Amt: 45, ccTintColor: "#ff70b8", cc2TintColor: "#82c4ff", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0, f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0 };
+    Object.assign(st, p);
+  }
+  document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === st.cc));
+  const c1El = document.getElementById("cc1Sel");
+  if (c1El) c1El.value = st.cc;
+  const c1Top = document.getElementById("ccAmtTop");
+  if (c1Top) { c1Top.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
+  document.getElementById("cc2Sel").value = st.cc2;
+  document.getElementById("ccAmt").value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%";
+  document.getElementById("cc2Amt").value = st.cc2Amt; document.getElementById("vCc2Amt").textContent = st.cc2Amt + "%";
+  document.getElementById("ccTintColor").value = st.ccTintColor || "#ff70b8";
+  const t2El = document.getElementById("cc2TintColor");
+  if (t2El) t2El.value = st.cc2TintColor || "#82c4ff";
+  document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.ccTintColor));
+  document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.cc2TintColor));
+  syncFilterSliders();
+  syncFilter2Sliders();
+  document.getElementById("ccDesc").textContent = (CC[st.cc] || CC.none).desc;
+  syncQuickToggleUI();
+}
+function doToggleTitle() {
+  if (st.mode !== "off") {
+    savedSnap.mode = st.mode;
+    st.mode = "off";
+  } else {
+    st.mode = savedSnap.mode || "solid";
+  }
+  document.querySelectorAll("#modePills .pill").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
+  syncQuickToggleUI();
+}
+function doToggleHud() {
+  if (st.hud !== "none") {
+    savedSnap.hud = st.hud;
+    st.hud = "none";
+  } else {
+    st.hud = savedSnap.hud || "cam";
+  }
+  const lb = { none: "끄기", cam: "1987 CAM", sub: "청춘 자막", both: "둘 다" };
+  document.querySelectorAll("#hudPills .pill").forEach(b => b.classList.toggle("active", b.dataset.hud === st.hud));
+  document.getElementById("sumHud").textContent = lb[st.hud] || "끄기";
+  syncQuickToggleUI();
+}
+document.getElementById("offDotBtn").onclick = () => { doToggleDot(); draw(); };
+document.getElementById("offCcBtn").onclick = () => { doToggleCc(); draw(); };
+document.getElementById("offTitleBtn").onclick = () => { doToggleTitle(); draw(); };
+document.getElementById("offHudBtn").onclick = () => { doToggleHud(); draw(); };
+document.getElementById("resetAllBtn").onclick = () => {
+  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0;
+  const allOff = st.dot === "none" && cOff && st.mode === "off" && st.hud === "none";
+  if (!allOff) {
+    if (st.dot !== "none") doToggleDot();
+    if (!cOff) doToggleCc();
+    if (st.mode !== "off") doToggleTitle();
+    if (st.hud !== "none") doToggleHud();
+  } else {
+    doToggleDot(); doToggleCc(); doToggleTitle(); doToggleHud();
+  }
+  draw();
+};
+syncQuickToggleUI();
+
+// Wire clean Filter 1 dropdown + top opacity slider
+const cc1SelEl = document.getElementById("cc1Sel");
+if (cc1SelEl) {
+  cc1SelEl.onchange = () => {
+    st.cc = cc1SelEl.value;
+    const r = CC[st.cc] || CC.none;
+    if (st.cc === "none") st.ccAmt = 0;
+    else if (st.ccAmt === 0) st.ccAmt = 70;
+    st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
+    st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
+    st.ccTintColor = r.tintHex || "#ff70b8";
+    const tintEl = document.getElementById("ccTintColor");
+    if (tintEl) tintEl.value = st.ccTintColor;
+    document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.ccTintColor));
+    const amtEl = document.getElementById("ccAmt");
+    const topEl = document.getElementById("ccAmtTop");
+    if (amtEl) { amtEl.value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%"; }
+    if (topEl) { topEl.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
+    document.getElementById("ccDesc").textContent = r.desc;
+    syncFilterSliders();
+    syncQuickToggleUI();
+    draw();
+  };
+}
+const ccAmtTopEl = document.getElementById("ccAmtTop");
+if (ccAmtTopEl) {
+  ccAmtTopEl.oninput = () => {
+    st.ccAmt = +ccAmtTopEl.value;
+    document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%";
+    const amtEl = document.getElementById("ccAmt");
+    if (amtEl) { amtEl.value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%"; }
+    syncQuickToggleUI();
+    draw();
+  };
+}
+
+// Auto-attach bidirectional editable numeric inputs beside every range slider!
+function enhanceEditableSliders() {
+  document.querySelectorAll('input[type="range"]').forEach(rng => {
+    if (rng.dataset.numBound) return;
+    if (rng.id === "dotSize" || rng.id === "ccAmt") return;
+    rng.dataset.numBound = "1";
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;";
+    const num = document.createElement("input");
+    num.type = "number";
+    num.min = rng.min || "0";
+    num.max = rng.max || "100";
+    num.step = rng.step || "1";
+    num.value = rng.value;
+    num.style.cssText = "width:54px;flex:0 0 54px;padding:4px;border:1px solid #d7dce8;border-radius:8px;font-size:12px;font-weight:700;text-align:center;color:#222;background:#fff;";
+    rng.style.flex = "1";
+    rng.parentNode.insertBefore(wrap, rng);
+    wrap.appendChild(rng);
+    wrap.appendChild(num);
+    rng.addEventListener("input", () => { num.value = rng.value; });
+    num.addEventListener("input", () => {
+      let v = parseFloat(num.value);
+      if (isNaN(v)) return;
+      const mn = parseFloat(num.min), mx = parseFloat(num.max);
+      if (v < mn) v = mn;
+      if (v > mx) v = mx;
+      rng.value = v;
+      rng.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    setInterval(() => {
+      if (document.activeElement !== num && num.value !== rng.value) num.value = rng.value;
+    }, 350);
+  });
+}
+enhanceEditableSliders();
+
+renderFonts();
+renderCustomPresets();
+syncFilterSliders();
+syncFilter2Sliders();
+document.fonts.ready.then(() => { updateFontStatus(); draw(); });
+setTimeout(updateFontStatus, 1200);
+draw();
+</script>
+</body>
+</html>
