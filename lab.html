@@ -470,7 +470,7 @@ const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel:
 const MODE_LABEL = { solid: "단색", cutout: "컷아웃", outline: "아웃라인", difference: "반전", off: "숨김" };
 const CC = {
   blush: { lb: "Soft Blush", desc: "Soft Blush (Pink Dream): 밝기 +7, 대비 +2, 채도 +4, 페이드 +6, 핑크 틴트", br: 107, co: 102, sa: 104, se: 3, hu: 0, gr: 0, bl: 22, fd: 6, vg: 0, tintHex: "#ff70b8", tintAlpha: 0.22, mode: "screen" },
-  angel: { lb: "뽀샤시 엔젤", desc: "뽀샤시 엔젤 (하이라이트 오턴 글로우): 눈·윤곽은 선명하고 밝은 부분만 영롱하게 번짐!", br: 109, co: 104, sa: 96, se: 3, hu: 0, gr: 10, bl: 92, fd: 8, vg: 0, tintHex: "#ffe0f0", tintAlpha: 0.28, mode: "screen" },
+  angel: { lb: "뽀샤시 엔젤", desc: "뽀샤시 엔젤 (강화 이중 오턴 글로우): 눈·윤곽은 선명하고 밝은 부분에 영롱한 2겹 엔젤 광채!", br: 112, co: 106, sa: 98, se: 2, hu: 0, gr: 8, bl: 100, fd: 10, vg: 0, tintHex: "#ffe6f4", tintAlpha: 0.32, mode: "screen" },
   youth: { lb: "청춘 일본 필름", desc: "청춘 일본 필름 (Soft Vintage): 대비 -12, 채도 -14, 페이드 +14, 맑은 민트 하이라이트", br: 106, co: 88, sa: 86, se: 0, hu: -5, gr: 14, bl: 42, fd: 14, vg: 8, tintHex: "#b5e0cf", tintAlpha: 0.22, mode: "soft-light" },
   cam87: { lb: "1987 캠코더", desc: "1987 캠코더 (chipscat 레시피): 채도 -18, 대비 -12, 온도 +12, 페이드 +20, 입자·비네팅", br: 102, co: 88, sa: 82, se: 24, hu: 0, gr: 44, bl: 26, fd: 20, vg: 52, tintHex: "#f0c980", tintAlpha: 0.22, mode: "soft-light" },
   midsummer: { lb: "한여름 밤 안개", desc: "한여름 밤 안개 (Dream Haze): 밝기 +8, 대비 -16, 채도 -18, 페이드 +18, 하이라이트 블룸", br: 108, co: 84, sa: 82, se: 6, hu: 0, gr: 18, bl: 74, fd: 18, vg: 14, tintHex: "#f2eff7", tintAlpha: 0.24, mode: "screen" },
@@ -820,12 +820,18 @@ function draw() {
     hic.putImageData(id, 0, 0);
     const bl = document.createElement("canvas"); bl.width = gw; bl.height = gh;
     const blc = bl.getContext("2d");
-    blc.filter = `blur(${Math.round(8 + effBl * 0.22)}px)`;
+    blc.filter = `blur(${Math.round(6 + effBl * 0.14)}px)`;
     blc.drawImage(hi, 0, 0);
+    const bl2 = document.createElement("canvas"); bl2.width = gw; bl2.height = gh;
+    const bl2c = bl2.getContext("2d");
+    bl2c.filter = `blur(${Math.round(18 + effBl * 0.32)}px)`;
+    bl2c.drawImage(hi, 0, 0);
     bc.save();
     bc.globalCompositeOperation = "screen";
-    bc.globalAlpha = (effBl / 100) * 0.92;
+    bc.globalAlpha = (effBl / 100) * 0.96;
     bc.drawImage(bl, 0, 0, st.w, st.h);
+    bc.globalAlpha = (effBl / 100) * 0.62;
+    bc.drawImage(bl2, 0, 0, st.w, st.h);
     bc.restore();
   }
   if (effFd > 0) {
