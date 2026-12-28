@@ -1009,6 +1009,7 @@ document.getElementById("saveFull").onclick = () => dl(cv, `cozy-edit-${st.ratio
 
 function pills(id, fn) {
   const w = document.getElementById(id);
+  if (!w) return;
   w.querySelectorAll(".pill").forEach(b => b.onclick = () => {
     w.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
     b.classList.add("active"); fn(b); draw();
@@ -1062,6 +1063,10 @@ function renderCustomPresets() {
       document.getElementById("cc2Amt").value = st.cc2Amt;
       document.getElementById("vCc2Amt").textContent = st.cc2Amt + "%";
       document.getElementById("ccTintColor").value = st.ccTintColor;
+      const c1Sel = document.getElementById("cc1Sel");
+      if (c1Sel) c1Sel.value = st.cc;
+      const c1Top = document.getElementById("ccAmtTop");
+      if (c1Top) { c1Top.value = st.ccAmt; document.getElementById("vCcAmtTop").textContent = st.ccAmt + "%"; }
       st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
       st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
       st.fBl = p.fBl ?? 0; st.fFd = p.fFd ?? 0; st.fVg = p.fVg ?? 0;
@@ -1095,16 +1100,6 @@ document.getElementById("savePresetBtn").onclick = () => {
   renderCustomPresets();
 };
 
-pills("ccPills", b => {
-  st.cc = b.dataset.cc;
-  const r = CC[st.cc];
-  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr; st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
-  st.ccTintColor = r.tintHex || "#ff70b8";
-  document.getElementById("ccTintColor").value = st.ccTintColor;
-  document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.ccTintColor));
-  syncFilterSliders();
-  document.getElementById("ccDesc").textContent = r.desc;
-});
 document.getElementById("cc2Sel").onchange = e => { st.cc2 = e.target.value; draw(); };
 rng("cc2Amt", "vCc2Amt", "cc2Amt", "%");
 document.querySelectorAll("#ccTintSwatches .sw").forEach(sw => {
@@ -1291,6 +1286,10 @@ if (cc1SelEl) {
     else if (st.ccAmt === 0) st.ccAmt = 70;
     st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
     st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
+    st.ccTintColor = r.tintHex || "#ff70b8";
+    const tintEl = document.getElementById("ccTintColor");
+    if (tintEl) tintEl.value = st.ccTintColor;
+    document.querySelectorAll("#ccTintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.ccTintColor));
     const amtEl = document.getElementById("ccAmt");
     const topEl = document.getElementById("ccAmtTop");
     if (amtEl) { amtEl.value = st.ccAmt; document.getElementById("vCcAmt").textContent = st.ccAmt + "%"; }
