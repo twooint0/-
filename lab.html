@@ -121,7 +121,7 @@
 <div class="wrap">
   <header>
     <h1>✨ 도트·필터 &amp; 타이틀 에딧</h1>
-    <span class="badge">v3 · 아코디언 정리판</span>
+    <span class="badge">v6 · 내 필터 저장</span>
   </header>
 
   <section class="stage">
@@ -154,7 +154,16 @@
       <div class="grid2">
         <div>
           <label class="f">도트 크기 <span class="val" id="vDotSize">14px</span></label>
-          <input id="dotSize" type="range" min="4" max="36" value="14" />
+          <div class="pills" id="dotSizeBtns" style="gap:4px;">
+            <button type="button" class="pill" data-ds-step="-2">−</button>
+            <button type="button" class="pill" data-ds="6">6</button>
+            <button type="button" class="pill" data-ds="10">10</button>
+            <button type="button" class="pill active" data-ds="14">14</button>
+            <button type="button" class="pill" data-ds="20">20</button>
+            <button type="button" class="pill" data-ds="28">28</button>
+            <button type="button" class="pill" data-ds-step="2">+</button>
+          </div>
+          <input id="dotSize" type="range" min="4" max="36" value="14" style="display:none;" />
         </div>
         <div>
           <label class="f">강도 (투명도) <span class="val" id="vDotAlpha">42%</span></label>
@@ -202,10 +211,23 @@
         <button class="pill" data-cc="none">원본</button>
       </div>
       <div>
-        <label class="f">색감 강도 <span class="val" id="vCcAmt">70%</span></label>
+        <label class="f">색감 강도 (틴트·글로우) <span class="val" id="vCcAmt">70%</span></label>
         <input id="ccAmt" type="range" min="0" max="100" value="70" />
       </div>
-      <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우</p>
+      <div class="grid2">
+        <div><label class="f">밝기 <span class="val" id="vFBr">106%</span></label><input id="fBr" type="range" min="60" max="150" value="106" /></div>
+        <div><label class="f">대비 <span class="val" id="vFCo">95%</span></label><input id="fCo" type="range" min="50" max="160" value="95" /></div>
+        <div><label class="f">채도 <span class="val" id="vFSa">118%</span></label><input id="fSa" type="range" min="0" max="200" value="118" /></div>
+        <div><label class="f">따뜻함(세피아) <span class="val" id="vFSe">0%</span></label><input id="fSe" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
+        <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">
+        <input id="presetName" type="text" placeholder="내 필터 이름 (예: 사쿠야 핑크)" style="flex:1;min-width:140px;" />
+        <button type="button" class="btn primary" id="savePresetBtn">💾 내 필터로 저장</button>
+      </div>
+      <div id="myPresetsWrap" class="pills"></div>
+      <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우 (내 기기 브라우저에만 안전하게 저장돼요!)</p>
     </div>
   </details>
 
@@ -213,12 +235,12 @@
   <details class="acc">
     <summary>
       <span>✨ 3. 타이틀 · 폰트 · 컷아웃 조절</span>
-      <span class="meta"><span id="sumTitle">T  TS · 단색</span> <span class="chev">▸</span></span>
+      <span class="meta"><span id="sumTitle">LOVE · 단색</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
       <div>
         <label class="f">문구</label>
-        <input id="txt" type="text" value="T  TS" placeholder="비우면 도트·색감 필터만!" />
+        <input id="txt" type="text" value="LOVE" placeholder="비우면 도트·색감 필터만!" />
       </div>
       <div class="pills" id="modePills">
         <button class="pill active" data-mode="solid">단색</button>
@@ -357,20 +379,24 @@ const FONTS = [
 const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel: "사각 도트", diag: "대각선", checker: "체커", crt: "CRT선", none: "끄기" };
 const MODE_LABEL = { solid: "단색", cutout: "컷아웃", outline: "아웃라인", difference: "반전", off: "숨김" };
 const CC = {
-  blush: { lb: "Soft Blush", desc: "Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우", css: "brightness(1.06) contrast(0.95) saturate(1.18)", tint: "rgba(255,112,184,0.28)", mode: "screen" },
-  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감", css: "brightness(1.12) contrast(0.96) saturate(0.92) hue-rotate(8deg)", tint: "rgba(130,196,255,0.28)", mode: "screen" },
-  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow: 따뜻한 필름 온도 + 대비 강조 + 입자", css: "brightness(1.05) contrast(1.14) saturate(0.82) sepia(0.24)", tint: "rgba(255,214,158,0.22)", mode: "soft-light", grain: true },
-  candy: { lb: "Candy Glow", desc: "Candy Glow: 고채도 팝 컬러 + 뽀얀 소프트 블룸", css: "brightness(1.08) contrast(1.08) saturate(1.42)", tint: "rgba(255,140,220,0.24)", mode: "overlay" },
-  milky: { lb: "Milky Soft", desc: "Milky Soft: 낮은 대비 + 우윳빛 투명 하이라이트", css: "brightness(1.14) contrast(0.84) saturate(0.92)", tint: "rgba(255,250,253,0.42)", mode: "screen" },
-  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", css: "grayscale(1) contrast(1.28) brightness(1.04)", tint: "rgba(0,0,0,0)", mode: "source-over" },
-  none: { lb: "원본", desc: "원본 색감 그대로", css: "none", tint: "rgba(0,0,0,0)", mode: "source-over" }
+  blush: { lb: "Soft Blush", desc: "Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우", br: 106, co: 95, sa: 118, se: 0, hu: 0, gr: 0, tint: "rgba(255,112,184,0.28)", mode: "screen" },
+  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감", br: 112, co: 96, sa: 92, se: 0, hu: 8, gr: 0, tint: "rgba(130,196,255,0.28)", mode: "screen" },
+  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow: 따뜻한 필름 온도 + 대비 강조 + 입자", br: 105, co: 114, sa: 82, se: 24, hu: 0, gr: 55, tint: "rgba(255,214,158,0.22)", mode: "soft-light" },
+  candy: { lb: "Candy Glow", desc: "Candy Glow: 고채도 팝 컬러 + 뽀얀 소프트 블룸", br: 108, co: 108, sa: 142, se: 0, hu: 0, gr: 0, tint: "rgba(255,140,220,0.24)", mode: "overlay" },
+  milky: { lb: "Milky Soft", desc: "Milky Soft: 낮은 대비 + 우윳빛 투명 하이라이트", br: 114, co: 84, sa: 92, se: 0, hu: 0, gr: 0, tint: "rgba(255,250,253,0.42)", mode: "screen" },
+  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, tint: "rgba(0,0,0,0)", mode: "source-over" },
+  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, tint: "rgba(0,0,0,0)", mode: "source-over" }
 };
+
+const PRESET_KEY = "cozyLabCustomPresets_v1";
+let customPresets = [];
+try { customPresets = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]") || []; } catch (e) { customPresets = []; }
 
 const st = {
   w: 1280, h: 720, ratioLb: "16:9", exportBg: "transparent",
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
-  cc: "blush", ccAmt: 70,
-  text: "T  TS", mode: "solid", fgColor: "#151218", fgAlpha: 90,
+  cc: "blush", ccAmt: 70, fBr: 106, fCo: 95, fSa: 118, fSe: 0, fHu: 0, fGr: 0,
+  text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
   fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
   sticker: "", shapeSize: 105, shapeRot: -12, shapeX: 0, shapeY: 0,
   font: FONTS[1], photo: null
@@ -597,7 +623,7 @@ function draw() {
   const bc = base.getContext("2d");
   const r = CC[st.cc], amt = st.ccAmt / 100;
   bc.save();
-  if (r.css !== "none" && amt > 0) bc.filter = r.css;
+  bc.filter = `brightness(${st.fBr / 100}) contrast(${st.fCo / 100}) saturate(${st.fSa / 100}) sepia(${st.fSe / 100}) hue-rotate(${st.fHu}deg)`;
   if (st.photo) {
     const img = st.photo, sc = Math.max(st.w / img.width, st.h / img.height);
     bc.drawImage(img, (st.w - img.width * sc) / 2, (st.h - img.height * sc) / 2, img.width * sc, img.height * sc);
@@ -609,9 +635,10 @@ function draw() {
     bc.save(); bc.globalAlpha = amt; bc.globalCompositeOperation = r.mode;
     bc.fillStyle = r.tint; bc.fillRect(0, 0, st.w, st.h); bc.restore();
   }
-  if (r.grain && amt > 0) {
-    bc.fillStyle = `rgba(255,255,255,${0.25 * amt})`;
-    for (let i = 0; i < Math.round(4000 * amt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
+  if (st.fGr > 0) {
+    const gAmt = st.fGr / 100;
+    bc.fillStyle = `rgba(255,255,255,${0.32 * gAmt})`;
+    for (let i = 0; i < Math.round(6000 * gAmt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
   }
 
   ctx.clearRect(0, 0, st.w, st.h);
@@ -653,7 +680,86 @@ function pills(id, fn) {
   });
 }
 pills("dotPills", b => st.dot = b.dataset.dot);
-pills("ccPills", b => { st.cc = b.dataset.cc; document.getElementById("ccDesc").textContent = CC[st.cc].desc; });
+function syncFilterSliders() {
+  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"]];
+  map.forEach(([id, vid, suf]) => {
+    document.getElementById(id).value = st[id];
+    document.getElementById(vid).textContent = st[id] + suf;
+  });
+}
+
+function setDotSizeUI(val) {
+  st.dotSize = Math.max(4, Math.min(36, val));
+  document.getElementById("dotSize").value = st.dotSize;
+  document.getElementById("vDotSize").textContent = st.dotSize + "px";
+  document.querySelectorAll("#dotSizeBtns [data-ds]").forEach(b => {
+    b.classList.toggle("active", +b.dataset.ds === st.dotSize);
+  });
+}
+document.querySelectorAll("#dotSizeBtns button").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.dataset.dsStep) setDotSizeUI(st.dotSize + (+btn.dataset.dsStep));
+    else setDotSizeUI(+btn.dataset.ds);
+    draw();
+  };
+});
+
+function renderCustomPresets() {
+  const wrap = document.getElementById("myPresetsWrap");
+  wrap.innerHTML = "";
+  customPresets.forEach((p, idx) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "pill";
+    chip.innerHTML = `⭐ ${p.name} <span data-del="${idx}" style="margin-left:5px;color:#ff5ca8;">✕</span>`;
+    chip.onclick = (ev) => {
+      if (ev.target && ev.target.dataset && ev.target.dataset.del !== undefined) {
+        customPresets.splice(+ev.target.dataset.del, 1);
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
+        renderCustomPresets();
+        return;
+      }
+      st.cc = p.cc || "blush";
+      st.ccAmt = p.ccAmt ?? 70;
+      st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
+      st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
+      st.dot = p.dot || st.dot; st.dotAlpha = p.dotAlpha ?? st.dotAlpha;
+      st.dotColor = p.dotColor || st.dotColor; st.dotBlend = p.dotBlend || st.dotBlend;
+      setDotSizeUI(p.dotSize ?? st.dotSize);
+      document.getElementById("ccAmt").value = st.ccAmt;
+      document.getElementById("vCcAmt").textContent = st.ccAmt + "%";
+      document.getElementById("dotAlpha").value = st.dotAlpha;
+      document.getElementById("vDotAlpha").textContent = st.dotAlpha + "%";
+      document.getElementById("dotColor").value = st.dotColor;
+      document.getElementById("dotBlend").value = st.dotBlend;
+      syncFilterSliders();
+      document.getElementById("ccDesc").textContent = `내 저장 필터 적용됨: ${p.name}`;
+      draw();
+    };
+    wrap.appendChild(chip);
+  });
+}
+document.getElementById("savePresetBtn").onclick = () => {
+  const input = document.getElementById("presetName");
+  const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
+  customPresets.push({
+    name, cc: st.cc, ccAmt: st.ccAmt,
+    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr,
+    dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
+  });
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
+  input.value = "";
+  document.getElementById("ccDesc").textContent = `✅ '${name}' 저장 완료! 다음 방문에도 그대로 남아 있어요.`;
+  renderCustomPresets();
+};
+
+pills("ccPills", b => {
+  st.cc = b.dataset.cc;
+  const r = CC[st.cc];
+  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
+  syncFilterSliders();
+  document.getElementById("ccDesc").textContent = r.desc;
+});
 pills("modePills", b => st.mode = b.dataset.mode);
 pills("emojiModePills", b => st.emFlat = b.dataset.emflat === "1");
 pills("txPills", b => { st.sx = +b.dataset.sx; st.skew = +b.dataset.skew; });
@@ -693,6 +799,12 @@ function rng(id, vid, key, suf) {
 rng("dotSize", "vDotSize", "dotSize", "px");
 rng("dotAlpha", "vDotAlpha", "dotAlpha", "%");
 rng("ccAmt", "vCcAmt", "ccAmt", "%");
+rng("fBr", "vFBr", "fBr", "%");
+rng("fCo", "vFCo", "fCo", "%");
+rng("fSa", "vFSa", "fSa", "%");
+rng("fSe", "vFSe", "fSe", "%");
+rng("fHu", "vFHu", "fHu", "°");
+rng("fGr", "vFGr", "fGr", "%");
 rng("fontSize", "vFontSize", "fontSize", "%");
 rng("track", "vTrack", "track", "px");
 rng("fgAlpha", "vFgAlpha", "fgAlpha", "%");
@@ -703,6 +815,8 @@ rng("shapeX", "vShapeX", "shapeX", "%");
 rng("shapeY", "vShapeY", "shapeY", "%");
 
 renderFonts();
+renderCustomPresets();
+syncFilterSliders();
 document.fonts.ready.then(() => { updateFontStatus(); draw(); });
 setTimeout(updateFontStatus, 1200);
 draw();
