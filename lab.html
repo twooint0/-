@@ -203,6 +203,10 @@
     <div class="acc-body">
       <div class="pills" id="ccPills">
         <button class="pill active" data-cc="blush">💗 Soft Blush</button>
+        <button class="pill" data-cc="youth">🌿 청춘 일본 필름</button>
+        <button class="pill" data-cc="cam87">📹 1987 캠코더</button>
+        <button class="pill" data-cc="midsummer">🌙 한여름 밤 안개</button>
+        <button class="pill" data-cc="digicam">📸 디카 플래시</button>
         <button class="pill" data-cc="frost">🫧 Soft Frost</button>
         <button class="pill" data-cc="nostalgic">🌅 Nostalgic Glow</button>
         <button class="pill" data-cc="candy">🍭 Candy Glow</button>
@@ -221,6 +225,8 @@
         <div><label class="f">따뜻함(세피아) <span class="val" id="vFSe">0%</span></label><input id="fSe" type="range" min="0" max="100" value="0" /></div>
         <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
         <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">
         <input id="presetName" type="text" placeholder="내 필터 이름 (예: 사쿠야 핑크)" style="flex:1;min-width:140px;" />
@@ -337,6 +343,7 @@
     <div class="acc-body">
       <div class="pills" id="ratioPills">
         <button class="pill active" data-w="1280" data-h="720" data-lb="16:9">16:9 가로</button>
+        <button class="pill" data-w="1280" data-h="960" data-lb="4:3">4:3 캠코더</button>
         <button class="pill" data-w="1080" data-h="1920" data-lb="9:16">9:16 릴스</button>
         <button class="pill" data-w="1080" data-h="1440" data-lb="3:4">3:4 화보</button>
         <button class="pill" data-w="1080" data-h="1080" data-lb="1:1">1:1 정사각</button>
@@ -350,6 +357,28 @@
           <option value="#ffffff">화이트 배경</option>
         </select>
       </div>
+    </div>
+  </details>
+
+  <!-- 5. 캠코더 날짜 · 청춘 자막 오버레이 -->
+  <details class="acc">
+    <summary>
+      <span>📹 5. 캠코더 날짜 · 청춘 자막 오버레이</span>
+      <span class="meta"><span id="sumHud">끄기</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="pills" id="hudPills">
+        <button class="pill active" data-hud="none">끄기</button>
+        <button class="pill" data-hud="cam">📹 1987 CAM 스탬프</button>
+        <button class="pill" data-hud="sub">🌙 청춘 한·일 자막</button>
+        <button class="pill" data-hud="both">둘 다</button>
+      </div>
+      <div class="grid2">
+        <div><label class="f">날짜</label><input id="hudDate" type="text" value="FEB.02:1987" /></div>
+        <div><label class="f">시간</label><input id="hudTime" type="text" value="PM 08:26" /></div>
+      </div>
+      <div><label class="f">자막 1줄 (위 · 일본어/영어)</label><input id="hudSub1" type="text" value="もし何もかもが永遠だったなら、" /></div>
+      <div><label class="f">자막 2줄 (아래 · 한국어)</label><input id="hudSub2" type="text" value="만약 모든 것이 영원했다면" /></div>
     </div>
   </details>
 </div>
@@ -379,13 +408,17 @@ const FONTS = [
 const DOT_LABEL = { halftone: "둥근 망점", reactive: "반응 망점", pixel: "사각 도트", diag: "대각선", checker: "체커", crt: "CRT선", none: "끄기" };
 const MODE_LABEL = { solid: "단색", cutout: "컷아웃", outline: "아웃라인", difference: "반전", off: "숨김" };
 const CC = {
-  blush: { lb: "Soft Blush", desc: "Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우", br: 106, co: 95, sa: 118, se: 0, hu: 0, gr: 0, tint: "rgba(255,112,184,0.28)", mode: "screen" },
-  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감", br: 112, co: 96, sa: 92, se: 0, hu: 8, gr: 0, tint: "rgba(130,196,255,0.28)", mode: "screen" },
-  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow: 따뜻한 필름 온도 + 대비 강조 + 입자", br: 105, co: 114, sa: 82, se: 24, hu: 0, gr: 55, tint: "rgba(255,214,158,0.22)", mode: "soft-light" },
-  candy: { lb: "Candy Glow", desc: "Candy Glow: 고채도 팝 컬러 + 뽀얀 소프트 블룸", br: 108, co: 108, sa: 142, se: 0, hu: 0, gr: 0, tint: "rgba(255,140,220,0.24)", mode: "overlay" },
-  milky: { lb: "Milky Soft", desc: "Milky Soft: 낮은 대비 + 우윳빛 투명 하이라이트", br: 114, co: 84, sa: 92, se: 0, hu: 0, gr: 0, tint: "rgba(255,250,253,0.42)", mode: "screen" },
-  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, tint: "rgba(0,0,0,0)", mode: "source-over" },
-  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, tint: "rgba(0,0,0,0)", mode: "source-over" }
+  blush: { lb: "Soft Blush", desc: "Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우", br: 106, co: 95, sa: 118, se: 0, hu: 0, gr: 0, bl: 12, vg: 0, tint: "rgba(255,112,184,0.28)", mode: "screen" },
+  youth: { lb: "청춘 일본 필름", desc: "청춘 일본 필름: 시원한 민트그린 그림자 + 빛번짐 안개 + 맑은 노출", br: 109, co: 92, sa: 84, se: 0, hu: -6, gr: 18, bl: 38, vg: 12, tint: "rgba(175,222,205,0.28)", mode: "soft-light" },
+  cam87: { lb: "1987 캠코더", desc: "1987 캠코더: 따뜻한 골드/앰버 세피아 + 낮은 대비 + 필름 입자 + 비네팅", br: 103, co: 90, sa: 76, se: 38, hu: 0, gr: 48, bl: 22, vg: 55, tint: "rgba(245,205,135,0.26)", mode: "soft-light" },
+  midsummer: { lb: "한여름 밤 안개", desc: "한여름 밤 안개: 뿌연 밀키 헤이즈 블룸 + 아련한 뮤트 톤", br: 114, co: 80, sa: 72, se: 8, hu: 0, gr: 22, bl: 68, vg: 18, tint: "rgba(242,240,248,0.34)", mode: "screen" },
+  digicam: { lb: "디카 플래시", desc: "디카 플래시: 90s 실내 플래시 특유의 살짝 쿨그린 톤 + 선명한 피부빛", br: 110, co: 108, sa: 88, se: 4, hu: 8, gr: 16, bl: 14, vg: 22, tint: "rgba(210,232,196,0.24)", mode: "soft-light" },
+  frost: { lb: "Soft Frost", desc: "Soft Frost: 맑은 쿨톤 + 살짝 높은 노출감", br: 112, co: 96, sa: 92, se: 0, hu: 8, gr: 0, bl: 16, vg: 0, tint: "rgba(130,196,255,0.28)", mode: "screen" },
+  nostalgic: { lb: "Nostalgic Glow", desc: "Nostalgic Glow: 따뜻한 필름 온도 + 대비 강조 + 입자", br: 105, co: 114, sa: 82, se: 24, hu: 0, gr: 55, bl: 18, vg: 18, tint: "rgba(255,214,158,0.22)", mode: "soft-light" },
+  candy: { lb: "Candy Glow", desc: "Candy Glow: 고채도 팝 컬러 + 뽀얀 소프트 블룸", br: 108, co: 108, sa: 142, se: 0, hu: 0, gr: 0, bl: 20, vg: 0, tint: "rgba(255,140,220,0.24)", mode: "overlay" },
+  milky: { lb: "Milky Soft", desc: "Milky Soft: 낮은 대비 + 우윳빛 투명 하이라이트", br: 114, co: 84, sa: 92, se: 0, hu: 0, gr: 0, bl: 42, vg: 0, tint: "rgba(255,250,253,0.42)", mode: "screen" },
+  bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, vg: 10, tint: "rgba(0,0,0,0)", mode: "source-over" },
+  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, vg: 0, tint: "rgba(0,0,0,0)", mode: "source-over" }
 };
 
 const PRESET_KEY = "cozyLabCustomPresets_v1";
@@ -395,7 +428,8 @@ try { customPresets = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]") || []
 const st = {
   w: 1280, h: 720, ratioLb: "16:9", exportBg: "transparent",
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
-  cc: "blush", ccAmt: 70, fBr: 106, fCo: 95, fSa: 118, fSe: 0, fHu: 0, fGr: 0,
+  cc: "blush", ccAmt: 70, fBr: 106, fCo: 95, fSa: 118, fSe: 0, fHu: 0, fGr: 0, fBl: 12, fVg: 0,
+  hud: "none", hudDate: "FEB.02:1987", hudTime: "PM 08:26", hudSub1: "もし何もかもが永遠だったなら、", hudSub2: "만약 모든 것이 영원했다면",
   text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
   fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
   sticker: "", shapeSize: 105, shapeRot: -12, shapeX: 0, shapeY: 0,
@@ -640,9 +674,70 @@ function draw() {
     bc.fillStyle = `rgba(255,255,255,${0.32 * gAmt})`;
     for (let i = 0; i < Math.round(6000 * gAmt); i++) bc.fillRect(Math.random() * st.w, Math.random() * st.h, 2, 2);
   }
+  if (st.fBl > 0) {
+    const bl = document.createElement("canvas"); bl.width = st.w; bl.height = st.h;
+    const blc = bl.getContext("2d");
+    blc.filter = `blur(${Math.round(10 + st.fBl * 0.24)}px) brightness(1.18)`;
+    blc.drawImage(base, 0, 0);
+    bc.save();
+    bc.globalCompositeOperation = "screen";
+    bc.globalAlpha = (st.fBl / 100) * 0.58;
+    bc.drawImage(bl, 0, 0);
+    bc.restore();
+  }
+  if (st.fVg > 0) {
+    const vg = bc.createRadialGradient(st.w / 2, st.h / 2, Math.min(st.w, st.h) * 0.28, st.w / 2, st.h / 2, Math.max(st.w, st.h) * 0.68);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, `rgba(10,8,6,${0.72 * (st.fVg / 100)})`);
+    bc.fillStyle = vg;
+    bc.fillRect(0, 0, st.w, st.h);
+  }
 
   ctx.clearRect(0, 0, st.w, st.h);
   ctx.drawImage(base, 0, 0);
+
+  if (st.hud !== "none") {
+    const minS = Math.min(st.w, st.h);
+    ctx.save();
+    if (st.hud === "cam" || st.hud === "both") {
+      const fpx = Math.max(18, Math.round(minS * 0.048));
+      ctx.font = `700 ${fpx}px "VT323", "Courier New", monospace`;
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = "#e8f2a8";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText("CAM", minS * 0.04, minS * 0.04);
+      ctx.fillStyle = "#f8f9ec";
+      ctx.textAlign = "right";
+      ctx.fillText("SP ▶", st.w - minS * 0.04, minS * 0.04);
+      ctx.fillText("-00:06:21", st.w - minS * 0.04, minS * 0.04 + fpx * 1.05);
+      ctx.textBaseline = "bottom";
+      ctx.textAlign = "left";
+      ctx.fillText(st.hudDate || "", minS * 0.04, st.h - minS * 0.04);
+      ctx.textAlign = "right";
+      ctx.fillText(st.hudTime || "", st.w - minS * 0.04, st.h - minS * 0.04);
+    }
+    if (st.hud === "sub" || st.hud === "both") {
+      const s1 = Math.max(16, Math.round(minS * 0.042));
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 ${s1}px "Gowun Batang", "Apple SD Gothic Neo", sans-serif`;
+      const yBase = st.h - minS * (st.hud === "both" ? 0.12 : 0.065);
+      if (st.hudSub2) {
+        ctx.strokeText(st.hudSub2, st.w / 2, yBase);
+        ctx.fillText(st.hudSub2, st.w / 2, yBase);
+      }
+      if (st.hudSub1) {
+        ctx.strokeText(st.hudSub1, st.w / 2, yBase - s1 * 1.28);
+        ctx.fillText(st.hudSub1, st.w / 2, yBase - s1 * 1.28);
+      }
+    }
+    ctx.restore();
+  }
 
   if (st.dot !== "none") {
     ctx.save(); ctx.globalAlpha = st.dotAlpha / 100; ctx.globalCompositeOperation = st.dotBlend;
@@ -681,7 +776,7 @@ function pills(id, fn) {
 }
 pills("dotPills", b => st.dot = b.dataset.dot);
 function syncFilterSliders() {
-  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"]];
+  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fVg","vFVg","%"]];
   map.forEach(([id, vid, suf]) => {
     document.getElementById(id).value = st[id];
     document.getElementById(vid).textContent = st[id] + suf;
@@ -723,6 +818,7 @@ function renderCustomPresets() {
       st.ccAmt = p.ccAmt ?? 70;
       st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
       st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
+      st.fBl = p.fBl ?? 0; st.fVg = p.fVg ?? 0;
       st.dot = p.dot || st.dot; st.dotAlpha = p.dotAlpha ?? st.dotAlpha;
       st.dotColor = p.dotColor || st.dotColor; st.dotBlend = p.dotBlend || st.dotBlend;
       setDotSizeUI(p.dotSize ?? st.dotSize);
@@ -744,7 +840,7 @@ document.getElementById("savePresetBtn").onclick = () => {
   const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
   customPresets.push({
     name, cc: st.cc, ccAmt: st.ccAmt,
-    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr,
+    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fVg: st.fVg,
     dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
   });
   try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
@@ -756,7 +852,7 @@ document.getElementById("savePresetBtn").onclick = () => {
 pills("ccPills", b => {
   st.cc = b.dataset.cc;
   const r = CC[st.cc];
-  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
+  st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr; st.fBl = r.bl ?? 0; st.fVg = r.vg ?? 0;
   syncFilterSliders();
   document.getElementById("ccDesc").textContent = r.desc;
 });
@@ -805,6 +901,16 @@ rng("fSa", "vFSa", "fSa", "%");
 rng("fSe", "vFSe", "fSe", "%");
 rng("fHu", "vFHu", "fHu", "°");
 rng("fGr", "vFGr", "fGr", "%");
+rng("fBl", "vFBl", "fBl", "%");
+rng("fVg", "vFVg", "fVg", "%");
+pills("hudPills", b => {
+  st.hud = b.dataset.hud;
+  const lb = { none: "끄기", cam: "1987 CAM", sub: "청춘 자막", both: "둘 다" };
+  document.getElementById("sumHud").textContent = lb[st.hud] || "끄기";
+});
+["hudDate","hudTime","hudSub1","hudSub2"].forEach(id => {
+  document.getElementById(id).oninput = e => { st[id] = e.target.value; draw(); };
+});
 rng("fontSize", "vFontSize", "fontSize", "%");
 rng("track", "vTrack", "track", "px");
 rng("fgAlpha", "vFgAlpha", "fgAlpha", "%");
