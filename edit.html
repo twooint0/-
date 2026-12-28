@@ -268,6 +268,12 @@
               <option value="candy">🍭 Candy Glow</option>
               <option value="bw">◻️ 흑백 망점</option>
             </optgroup>
+            <optgroup label="📺 Y2K · 노이즈 · 스크린톤">
+              <option value="y2knoise">📺 Y2K 컬러 노이즈</option>
+              <option value="pastelcrt">💠 파스텔 CRT · 스캔라인</option>
+              <option value="dreamhalo">🫧 드리미 화이트 블룸</option>
+              <option value="screentone">🖨️ 코믹 스크린톤 흑백</option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -298,6 +304,15 @@
         <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
         <div><label class="f">페이드(블랙 리프트) <span class="val" id="vFFd">0%</span></label><input id="fFd" type="range" min="0" max="100" value="0" /></div>
         <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <div style="margin-top:8px;padding:10px;border-radius:12px;background:#faf5ff;border:1px solid #eadcff;">
+        <label class="f" style="color:#7c3aed;margin-bottom:6px;">📺 Y2K 노이즈 · CRT · 코믹 스크린톤 조절</label>
+        <div class="grid2">
+          <div><label class="f">컬러 노이즈 <span class="val" id="vFCn">0%</span></label><input id="fCn" type="range" min="0" max="100" value="0" /></div>
+          <div><label class="f">파스텔 CRT · 색수차 <span class="val" id="vFCrt">0%</span></label><input id="fCrt" type="range" min="0" max="100" value="0" /></div>
+          <div><label class="f">스크린톤 투명도 <span class="val" id="vFToneAmt">0%</span></label><input id="fToneAmt" type="range" min="0" max="100" value="0" /></div>
+          <div><label class="f">스크린톤 망점 크기 <span class="val" id="vFToneSize">7px</span></label><input id="fToneSize" type="range" min="3" max="14" value="7" /></div>
+        </div>
       </div>
       <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우</p>
     </div>
@@ -336,6 +351,12 @@
               <option value="nostalgic">🌅 Nostalgic Glow</option>
               <option value="candy">🍭 Candy Glow</option>
               <option value="bw">◻️ 흑백 망점</option>
+            </optgroup>
+            <optgroup label="📺 Y2K · 노이즈 · 스크린톤">
+              <option value="y2knoise">📺 Y2K 컬러 노이즈</option>
+              <option value="pastelcrt">💠 파스텔 CRT · 스캔라인</option>
+              <option value="dreamhalo">🫧 드리미 화이트 블룸</option>
+              <option value="screentone">🖨️ 코믹 스크린톤 흑백</option>
             </optgroup>
           </select>
         </div>
@@ -580,7 +601,11 @@ const CC = {
   espresso: { lb: "Espresso Film", desc: "Espresso Film: 진한 다크 초콜릿 그림자 + 골드 하이라이트 + 필름 입자", br: 93, co: 120, sa: 92, se: 18, hu: 0, gr: 32, bl: 0, fd: 0, vg: 46, tintHex: "#3b2314", tintAlpha: 0, mode: "source-over", shTint: "#3b2314", hiTint: "#f0c892", splitMix: 0.34, scurve: 1 },
   noir: { lb: "High-Contrast Noir", desc: "High-Contrast Noir: 고대비 클래식 흑백 필름 화보 + S커브", br: 98, co: 148, sa: 0, se: 0, hu: 0, gr: 34, bl: 0, fd: 0, vg: 48, tintHex: "#111114", tintAlpha: 0, mode: "source-over", shTint: "#111114", hiTint: "#f2f2f5", splitMix: 0, scurve: 1 },
   bw: { lb: "흑백 망점", desc: "흑백 망점: 만화·신문 인쇄 무드의 고대비 모노톤", br: 104, co: 128, sa: 0, se: 0, hu: 0, gr: 25, bl: 0, fd: 4, vg: 10, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
-  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
+  y2knoise: { lb: "Y2K 컬러 노이즈", desc: "Y2K 컬러 노이즈: 옛날 디카 감성의 부드러운 RGB 크로마 입자 + 은은한 헤이즈", br: 103, co: 96, sa: 98, se: 0, hu: 0, gr: 0, bl: 26, fd: 12, vg: 0, cn: 58, crt: 0, toneAmt: 0, tintHex: "#fff5fa", tintAlpha: 0.14, mode: "screen" },
+  pastelcrt: { lb: "파스텔 CRT · 스캔라인", desc: "파스텔 CRT · 스캔라인: 민트·하늘빛 브라운관 주사선 + 미세 색수차 + 뽀얀 광채", br: 102, co: 100, sa: 96, se: 0, hu: 0, gr: 0, bl: 58, fd: 14, vg: 0, cn: 16, crt: 68, toneAmt: 0, tintHex: "#c2f2ff", tintAlpha: 0.22, mode: "screen" },
+  dreamhalo: { lb: "드리미 화이트 블룸", desc: "드리미 화이트 블룸: 밝은 피부·옷이 우윳빛으로 확 번지는 강화 엔젤 할레이션!", br: 114, co: 104, sa: 82, se: 0, hu: 0, gr: 0, bl: 100, fd: 24, vg: 0, cn: 0, crt: 0, toneAmt: 0, halo: 1, tintHex: "#fff2f8", tintAlpha: 0.34, mode: "screen" },
+  screentone: { lb: "코믹 스크린톤 흑백", desc: "코믹 스크린톤 흑백: 45° 둥근 만화 망점 인쇄 컷! 투명도(%)와 망점 크기(px) 조절 가능", br: 102, co: 135, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, cn: 0, crt: 0, toneAmt: 100, toneSize: 7, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" },
+  none: { lb: "원본", desc: "원본 색감 그대로", br: 100, co: 100, sa: 100, se: 0, hu: 0, gr: 0, bl: 0, fd: 0, vg: 0, cn: 0, crt: 0, toneAmt: 0, tintHex: "#ffffff", tintAlpha: 0, mode: "source-over" }
 };
 
 const PRESET_KEY = "cozyLabCustomPresets_v1";
@@ -590,7 +615,7 @@ try { customPresets = JSON.parse(localStorage.getItem(PRESET_KEY) || "[]") || []
 const st = {
   w: 1280, h: 720, ratioLb: "orig", exportBg: "transparent",
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
-  cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0,
+  cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0, fCn: 0, fCrt: 0, fToneAmt: 0, fToneSize: 7,
   cc2TintColor: "#82c4ff", f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0,
   hud: "none", hudDate: "FEB.02:1987", hudTime: "PM 08:26", hudSub1: "もし何もかもが永遠だったなら、", hudSub2: "만약 모든 것이 영원했다면",
   text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
@@ -871,6 +896,11 @@ function draw() {
   const effBl = Math.min(100, st.fBl + (r2 ? st.f2Bl * m2 : 0));
   const effFd = Math.min(100, (st.fFd || 0) + (r2 ? (st.f2Fd || 0) * m2 : 0));
   const effVg = Math.min(100, st.fVg + (r2 ? st.f2Vg * m2 : 0));
+  const effCn = Math.min(100, (st.fCn || 0) + (r2 && r2.cn ? r2.cn * m2 : 0));
+  const effCrt = Math.min(100, (st.fCrt || 0) + (r2 && r2.crt ? r2.crt * m2 : 0));
+  const effToneAmt = Math.min(100, (st.fToneAmt || 0) + (r2 && r2.toneAmt ? r2.toneAmt * m2 : 0));
+  const effToneSize = Math.max(3, Math.min(14, st.fToneSize || 7));
+  const isHalo = Boolean(r.halo || (r2 && r2.halo && m2 > 0.1));
   bc.save();
   bc.filter = `brightness(${effBr / 100}) contrast(${effCo / 100}) saturate(${effSa / 100}) sepia(${effSe / 100}) hue-rotate(${effHu}deg)`;
   if (st.photo) {
@@ -956,32 +986,101 @@ function draw() {
     const id = hic.getImageData(0, 0, gw, gh);
     const px = id.data;
     const gCurve = Math.pow(effBl / 100, 0.68);
-    const thr = Math.round(168 - (gCurve * 68)); // perceptually even threshold
+    const thr = Math.round((isHalo ? 142 : 168) - (gCurve * (isHalo ? 72 : 68))); // perceptually even threshold
     for (let i = 0; i < px.length; i += 4) {
       const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
       if (lum < thr) {
         px[i] = 0; px[i + 1] = 0; px[i + 2] = 0; px[i + 3] = 0;
       } else {
         const wgt = Math.min(1, (lum - thr) / Math.max(1, 255 - thr));
-        px[i + 3] = Math.round(255 * Math.pow(wgt, 1.35));
+        px[i + 3] = Math.round(255 * Math.pow(wgt, isHalo ? 1.15 : 1.35));
       }
     }
     hic.putImageData(id, 0, 0);
     const bl = document.createElement("canvas"); bl.width = gw; bl.height = gh;
     const blc = bl.getContext("2d");
-    blc.filter = `blur(${Math.round(6 + gCurve * 14)}px)`;
+    blc.filter = `blur(${Math.round((isHalo ? 8 : 6) + gCurve * (isHalo ? 18 : 14))}px)`;
     blc.drawImage(hi, 0, 0);
     const bl2 = document.createElement("canvas"); bl2.width = gw; bl2.height = gh;
     const bl2c = bl2.getContext("2d");
-    bl2c.filter = `blur(${Math.round(18 + gCurve * 32)}px)`;
+    bl2c.filter = `blur(${Math.round((isHalo ? 22 : 18) + gCurve * (isHalo ? 38 : 32))}px)`;
     bl2c.drawImage(hi, 0, 0);
     bc.save();
     bc.globalCompositeOperation = "screen";
-    bc.globalAlpha = gCurve * 0.96;
+    bc.globalAlpha = gCurve * (isHalo ? 1.0 : 0.96);
     bc.drawImage(bl, 0, 0, st.w, st.h);
-    bc.globalAlpha = gCurve * 0.62;
+    bc.globalAlpha = gCurve * (isHalo ? 0.78 : 0.62);
     bc.drawImage(bl2, 0, 0, st.w, st.h);
     bc.restore();
+  }
+  if (effCrt > 0) {
+    const crtAmt = effCrt / 100;
+    const shift = Math.max(1, Math.round(2.5 * crtAmt));
+    const id = bc.getImageData(0, 0, st.w, st.h);
+    const src = new Uint8ClampedArray(id.data);
+    const px = id.data;
+    const W = st.w, H = st.h;
+    for (let y = 0; y < H; y++) {
+      const scan = (y % 3 === 0) ? (1 - 0.22 * crtAmt) : (y % 3 === 1 ? (1 + 0.04 * crtAmt) : 1 - 0.05 * crtAmt);
+      const rowOff = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const i = rowOff + x * 4;
+        const xr = Math.min(W - 1, Math.max(0, x - shift));
+        const xb = Math.min(W - 1, Math.max(0, x + shift));
+        px[i] = Math.min(255, src[rowOff + xr * 4] * scan);
+        px[i + 1] = Math.min(255, src[i + 1] * scan);
+        px[i + 2] = Math.min(255, src[rowOff + xb * 4 + 2] * scan);
+      }
+    }
+    bc.putImageData(id, 0, 0);
+  }
+  if (effCn > 0) {
+    const cnAmt = effCn / 100;
+    const nw = Math.max(60, Math.round(st.w / 2)), nh = Math.max(60, Math.round(st.h / 2));
+    const nc = document.createElement("canvas"); nc.width = nw; nc.height = nh;
+    const ncc = nc.getContext("2d");
+    const nid = ncc.createImageData(nw, nh);
+    const npx = nid.data;
+    for (let i = 0; i < npx.length; i += 4) {
+      npx[i] = 128 + (Math.random() - 0.5) * 2 * 110 * cnAmt;
+      npx[i + 1] = 128 + (Math.random() - 0.5) * 2 * 110 * cnAmt;
+      npx[i + 2] = 128 + (Math.random() - 0.5) * 2 * 110 * cnAmt;
+      npx[i + 3] = 255;
+    }
+    ncc.putImageData(nid, 0, 0);
+    bc.save();
+    bc.globalCompositeOperation = "overlay";
+    bc.globalAlpha = 0.55 * cnAmt;
+    bc.drawImage(nc, 0, 0, st.w, st.h);
+    bc.restore();
+  }
+  if (effToneAmt > 0) {
+    const mix = effToneAmt / 100;
+    const cell = effToneSize;
+    const id = bc.getImageData(0, 0, st.w, st.h);
+    const px = id.data;
+    const W = st.w, H = st.h;
+    const ca = Math.SQRT1_2, sa = Math.SQRT1_2;
+    for (let y = 0; y < H; y++) {
+      const row = y * W * 4;
+      for (let x = 0; x < W; x++) {
+        const i = row + x * 4;
+        const lum0 = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+        const lum = Math.max(0, Math.min(255, (lum0 - 128) * 1.35 + 130)) / 255;
+        const u = x * ca - y * sa;
+        const v = x * sa + y * ca;
+        const fu = (((u % cell) + cell) % cell) / cell - 0.5;
+        const fv = (((v % cell) + cell) % cell) / cell - 0.5;
+        const dist = Math.sqrt(fu * fu + fv * fv);
+        const rad = Math.sqrt(Math.max(0, 1 - lum)) * 0.62;
+        const isDot = dist < rad;
+        const tR = isDot ? 18 : 248, tG = isDot ? 16 : 248, tB = isDot ? 22 : 250;
+        px[i] = Math.round(px[i] * (1 - mix) + tR * mix);
+        px[i + 1] = Math.round(px[i + 1] * (1 - mix) + tG * mix);
+        px[i + 2] = Math.round(px[i + 2] * (1 - mix) + tB * mix);
+      }
+    }
+    bc.putImageData(id, 0, 0);
   }
   if (effFd > 0) {
     // True CapCut Fade (lifted milky blacks without washing highlights!)
@@ -1084,10 +1183,12 @@ function pills(id, fn) {
 }
 pills("dotPills", b => st.dot = b.dataset.dot);
 function syncFilterSliders() {
-  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fFd","vFFd","%"],["fVg","vFVg","%"]];
+  const map = [["fBr","vFBr","%"],["fCo","vFCo","%"],["fSa","vFSa","%"],["fSe","vFSe","%"],["fHu","vFHu","°"],["fGr","vFGr","%"],["fBl","vFBl","%"],["fFd","vFFd","%"],["fVg","vFVg","%"],["fCn","vFCn","%"],["fCrt","vFCrt","%"],["fToneAmt","vFToneAmt","%"],["fToneSize","vFToneSize","px"]];
   map.forEach(([id, vid, suf]) => {
-    document.getElementById(id).value = st[id];
-    document.getElementById(vid).textContent = st[id] + suf;
+    const el = document.getElementById(id);
+    if (el) el.value = st[id];
+    const vl = document.getElementById(vid);
+    if (vl) vl.textContent = st[id] + suf;
   });
 }
 function syncFilter2Sliders() {
@@ -1146,6 +1247,7 @@ function renderCustomPresets() {
       st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
       st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
       st.fBl = p.fBl ?? 0; st.fFd = p.fFd ?? 0; st.fVg = p.fVg ?? 0;
+      st.fCn = p.fCn ?? 0; st.fCrt = p.fCrt ?? 0; st.fToneAmt = p.fToneAmt ?? 0; st.fToneSize = p.fToneSize ?? 7;
       st.cc2TintColor = p.cc2TintColor || "#82c4ff";
       st.f2Br = p.f2Br ?? 100; st.f2Co = p.f2Co ?? 100; st.f2Sa = p.f2Sa ?? 100; st.f2Se = p.f2Se ?? 0; st.f2Hu = p.f2Hu ?? 0; st.f2Gr = p.f2Gr ?? 0; st.f2Bl = p.f2Bl ?? 0; st.f2Fd = p.f2Fd ?? 0; st.f2Vg = p.f2Vg ?? 0;
       syncFilter2Sliders();
@@ -1170,7 +1272,7 @@ document.getElementById("savePresetBtn").onclick = () => {
   const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
   customPresets.push({
     name, cc: st.cc, ccAmt: st.ccAmt, cc2: st.cc2, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg,
-    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg,
+    fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg, fCn: st.fCn, fCrt: st.fCrt, fToneAmt: st.fToneAmt, fToneSize: st.fToneSize,
     dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
   });
   try { localStorage.setItem(PRESET_KEY, JSON.stringify(customPresets)); } catch (e) {}
@@ -1273,6 +1375,10 @@ rng("fGr", "vFGr", "fGr", "%");
 rng("fBl", "vFBl", "fBl", "%");
 rng("fFd", "vFFd", "fFd", "%");
 rng("fVg", "vFVg", "fVg", "%");
+rng("fCn", "vFCn", "fCn", "%");
+rng("fCrt", "vFCrt", "fCrt", "%");
+rng("fToneAmt", "vFToneAmt", "fToneAmt", "%");
+rng("fToneSize", "vFToneSize", "fToneSize", "px");
 pills("hudPills", b => {
   st.hud = b.dataset.hud;
   const lb = { none: "끄기", cam: "1987 CAM", sub: "청춘 자막", both: "둘 다" };
@@ -1296,7 +1402,7 @@ rng("pY", "vPY", "pY", "%");
 let savedSnap = { dot: "halftone", cc: null, mode: "solid", hud: "cam" };
 function syncQuickToggleUI() {
   const dOff = st.dot === "none";
-  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0;
+  const cOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0 && st.fCn === 0 && st.fCrt === 0 && st.fToneAmt === 0;
   const tOff = st.mode === "off";
   const hOff = st.hud === "none";
   const bD = document.getElementById("offDotBtn");
@@ -1322,13 +1428,13 @@ function doToggleDot() {
   syncQuickToggleUI();
 }
 function doToggleCc() {
-  const isOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0;
+  const isOff = st.cc === "none" && (!st.cc2 || st.cc2 === "none") && st.fBr === 100 && st.fCo === 100 && st.fSa === 100 && st.fSe === 0 && st.fHu === 0 && st.fGr === 0 && st.fBl === 0 && st.fFd === 0 && st.fVg === 0 && st.fCn === 0 && st.fCrt === 0 && st.fToneAmt === 0;
   if (!isOff) {
-    savedSnap.cc = { cc: st.cc, cc2: st.cc2, ccAmt: st.ccAmt, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg };
+    savedSnap.cc = { cc: st.cc, cc2: st.cc2, ccAmt: st.ccAmt, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg, fCn: st.fCn, fCrt: st.fCrt, fToneAmt: st.fToneAmt, fToneSize: st.fToneSize, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg };
     st.cc = "none"; st.cc2 = "none"; st.ccAmt = 0; st.cc2Amt = 0;
-    st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fFd = 0; st.fVg = 0; st.f2Br = 100; st.f2Co = 100; st.f2Sa = 100; st.f2Se = 0; st.f2Hu = 0; st.f2Gr = 0; st.f2Bl = 0; st.f2Fd = 0; st.f2Vg = 0;
+    st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fFd = 0; st.fVg = 0; st.fCn = 0; st.fCrt = 0; st.fToneAmt = 0; st.f2Br = 100; st.f2Co = 100; st.f2Sa = 100; st.f2Se = 0; st.f2Hu = 0; st.f2Gr = 0; st.f2Bl = 0; st.f2Fd = 0; st.f2Vg = 0;
   } else {
-    const p = savedSnap.cc || { cc: "blush", cc2: "none", ccAmt: 70, cc2Amt: 45, ccTintColor: "#ff70b8", cc2TintColor: "#82c4ff", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0, f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0 };
+    const p = savedSnap.cc || { cc: "blush", cc2: "none", ccAmt: 70, cc2Amt: 45, ccTintColor: "#ff70b8", cc2TintColor: "#82c4ff", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0, fCn: 0, fCrt: 0, fToneAmt: 0, fToneSize: 7, f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0 };
     Object.assign(st, p);
   }
   document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === st.cc));
@@ -1400,6 +1506,8 @@ if (cc1SelEl) {
     else if (st.ccAmt === 0) st.ccAmt = 70;
     st.fBr = r.br; st.fCo = r.co; st.fSa = r.sa; st.fSe = r.se; st.fHu = r.hu; st.fGr = r.gr;
     st.fBl = r.bl ?? 0; st.fFd = r.fd ?? 0; st.fVg = r.vg ?? 0;
+    st.fCn = r.cn ?? 0; st.fCrt = r.crt ?? 0; st.fToneAmt = r.toneAmt ?? 0;
+    if (r.toneSize) st.fToneSize = r.toneSize;
     st.ccTintColor = r.tintHex || "#ff70b8";
     const tintEl = document.getElementById("ccTintColor");
     if (tintEl) tintEl.value = st.ccTintColor;
