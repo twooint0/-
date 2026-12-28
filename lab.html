@@ -135,7 +135,7 @@
 <div class="wrap">
   <header>
     <h1>✨ 도트·필터 &amp; 타이틀 에딧</h1>
-    <span class="badge">v8 · PC 2단 고정 뷰</span>
+    <span class="badge">v9 · 필터 1/2 완전 분리</span>
   </header>
 
   <div class="editor-grid">
@@ -233,16 +233,16 @@
     </div>
   </details>
 
-  <!-- 2. 색감 레시피 -->
-  <details class="acc" open>
+  <!-- 2. 필터 1 (메인) -->
+  <details class="acc" id="accF1" open>
     <summary>
-      <span>🎨 2. 색감 필터 레시피</span>
+      <span style="color:#d63384;">💗 2. 필터 1 (메인)</span>
       <span class="meta"><span id="sumCc">Soft Blush · 70%</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
-      <div class="grid2" style="align-items:end;background:#f7f8fc;padding:10px;border-radius:12px;border:1px solid #e6e9f2;">
+      <div class="grid2" style="align-items:end;background:#fff4fa;padding:10px;border-radius:12px;border:1px solid #f7d6e6;">
         <div>
-          <label class="f" style="color:#d63384;">필터 1 (메인)</label>
+          <label class="f" style="color:#d63384;">필터 1 선택</label>
           <select id="cc1Sel">
             <option value="none">원본 (사용 안 함)</option>
             <optgroup label="✨ 뽀샤시 · 몽환">
@@ -274,14 +274,49 @@
           <input id="ccAmtTop" type="range" min="0" max="100" value="70" />
         </div>
       </div>
-      <div class="grid2" style="align-items:end;background:#f7f8fc;padding:10px;border-radius:12px;border:1px solid #e6e9f2;">
+      <div>
+        <label class="f">필터 1 색감(틴트)</label>
+        <div class="swatches" id="ccTintSwatches">
+          <button type="button" class="sw active" data-c="#ff70b8" style="background:#ff70b8;"></button>
+          <button type="button" class="sw" data-c="#82c4ff" style="background:#82c4ff;"></button>
+          <button type="button" class="sw" data-c="#afdecd" style="background:#afdecd;"></button>
+          <button type="button" class="sw" data-c="#f5cd87" style="background:#f5cd87;"></button>
+          <button type="button" class="sw" data-c="#c9a8ff" style="background:#c9a8ff;"></button>
+          <button type="button" class="sw" data-c="#fff4f9" style="background:#fff4f9;"></button>
+          <input id="ccTintColor" type="color" value="#ff70b8" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
+        </div>
+      </div>
+      <div style="display:none;"><input id="ccAmt" type="range" min="0" max="100" value="70" /><span id="vCcAmt">70%</span></div>
+      <div class="grid2">
+        <div><label class="f">밝기 <span class="val" id="vFBr">106%</span></label><input id="fBr" type="range" min="60" max="150" value="106" /></div>
+        <div><label class="f">대비 <span class="val" id="vFCo">95%</span></label><input id="fCo" type="range" min="50" max="160" value="95" /></div>
+        <div><label class="f">채도 <span class="val" id="vFSa">118%</span></label><input id="fSa" type="range" min="0" max="200" value="118" /></div>
+        <div><label class="f">따뜻함(세피아) <span class="val" id="vFSe">0%</span></label><input id="fSe" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
+        <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vFFd">0%</span></label><input id="fFd" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
+      </div>
+      <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우</p>
+    </div>
+  </details>
+
+  <!-- 3. 필터 2 (덧입히기 · 독립 색감 조절) -->
+  <details class="acc" id="accF2">
+    <summary>
+      <span style="color:#4a6cf7;">💙 3. 필터 2 (덧입히기)</span>
+      <span class="meta"><span id="sumCc2">사용 안 함</span> <span class="chev">▸</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="grid2" style="align-items:end;background:#f2f5ff;padding:10px;border-radius:12px;border:1px solid #d9e2ff;">
         <div>
-          <label class="f" style="color:#4a6cf7;">필터 2 (덧입히기)</label>
+          <label class="f" style="color:#4a6cf7;">필터 2 선택</label>
           <select id="cc2Sel">
-            <option value="none">사용 안 함</option>
+            <option value="none" selected>사용 안 함</option>
             <optgroup label="✨ 뽀샤시 · 몽환">
-              <option value="angel">✨ 뽀샤시 엔젤</option>
               <option value="blush">💗 Soft Blush</option>
+              <option value="angel">✨ 뽀샤시 엔젤</option>
               <option value="milky">🤍 Milky Soft</option>
               <option value="midsummer">🌙 한여름 밤 안개</option>
               <option value="frost">🫧 Soft Frost</option>
@@ -304,50 +339,46 @@
           </select>
         </div>
         <div>
-          <label class="f">필터 2 섞기 비율 <span class="val" id="vCc2Amt">45%</span></label>
+          <label class="f">필터 2 투명도 <span class="val" id="vCc2Amt">45%</span></label>
           <input id="cc2Amt" type="range" min="0" max="100" value="45" />
         </div>
       </div>
       <div>
-        <label class="f">필터 색감(틴트) 바꾸기</label>
-        <div class="swatches" id="ccTintSwatches">
-          <button type="button" class="sw active" data-c="#ff70b8" style="background:#ff70b8;"></button>
-          <button type="button" class="sw" data-c="#82c4ff" style="background:#82c4ff;"></button>
+        <label class="f">필터 2 색감(틴트)</label>
+        <div class="swatches" id="cc2TintSwatches">
+          <button type="button" class="sw" data-c="#ff70b8" style="background:#ff70b8;"></button>
+          <button type="button" class="sw active" data-c="#82c4ff" style="background:#82c4ff;"></button>
           <button type="button" class="sw" data-c="#afdecd" style="background:#afdecd;"></button>
           <button type="button" class="sw" data-c="#f5cd87" style="background:#f5cd87;"></button>
           <button type="button" class="sw" data-c="#c9a8ff" style="background:#c9a8ff;"></button>
           <button type="button" class="sw" data-c="#fff4f9" style="background:#fff4f9;"></button>
-          <input id="ccTintColor" type="color" value="#ff70b8" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
+          <input id="cc2TintColor" type="color" value="#82c4ff" style="width:30px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
         </div>
       </div>
-      <div>
-        <label class="f">색감 강도 (틴트·글로우) <span class="val" id="vCcAmt">70%</span></label>
-        <input id="ccAmt" type="range" min="0" max="100" value="70" />
-      </div>
       <div class="grid2">
-        <div><label class="f">밝기 <span class="val" id="vFBr">106%</span></label><input id="fBr" type="range" min="60" max="150" value="106" /></div>
-        <div><label class="f">대비 <span class="val" id="vFCo">95%</span></label><input id="fCo" type="range" min="50" max="160" value="95" /></div>
-        <div><label class="f">채도 <span class="val" id="vFSa">118%</span></label><input id="fSa" type="range" min="0" max="200" value="118" /></div>
-        <div><label class="f">따뜻함(세피아) <span class="val" id="vFSe">0%</span></label><input id="fSe" type="range" min="0" max="100" value="0" /></div>
-        <div><label class="f">색조 회전 <span class="val" id="vFHu">0°</span></label><input id="fHu" type="range" min="-180" max="180" value="0" /></div>
-        <div><label class="f">필름 입자 <span class="val" id="vFGr">0%</span></label><input id="fGr" type="range" min="0" max="100" value="0" /></div>
-        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vFBl">0%</span></label><input id="fBl" type="range" min="0" max="100" value="0" /></div>
-        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vFFd">0%</span></label><input id="fFd" type="range" min="0" max="100" value="0" /></div>
-        <div><label class="f">비네팅(가장자리) <span class="val" id="vFVg">0%</span></label><input id="fVg" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">밝기 <span class="val" id="vF2Br">100%</span></label><input id="f2Br" type="range" min="60" max="150" value="100" /></div>
+        <div><label class="f">대비 <span class="val" id="vF2Co">100%</span></label><input id="f2Co" type="range" min="50" max="160" value="100" /></div>
+        <div><label class="f">채도 <span class="val" id="vF2Sa">100%</span></label><input id="f2Sa" type="range" min="0" max="200" value="100" /></div>
+        <div><label class="f">따뜻함(세피아) <span class="val" id="vF2Se">0%</span></label><input id="f2Se" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">색조 회전 <span class="val" id="vF2Hu">0°</span></label><input id="f2Hu" type="range" min="-180" max="180" value="0" /></div>
+        <div><label class="f">필름 입자 <span class="val" id="vF2Gr">0%</span></label><input id="f2Gr" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">안개 블룸(빛번짐) <span class="val" id="vF2Bl">0%</span></label><input id="f2Bl" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">페이드(블랙 리프트) <span class="val" id="vF2Fd">0%</span></label><input id="f2Fd" type="range" min="0" max="100" value="0" /></div>
+        <div><label class="f">비네팅(가장자리) <span class="val" id="vF2Vg">0%</span></label><input id="f2Vg" type="range" min="0" max="100" value="0" /></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;">
-        <input id="presetName" type="text" placeholder="내 필터 이름 (예: 사쿠야 핑크)" style="flex:1;min-width:140px;" />
-        <button type="button" class="btn primary" id="savePresetBtn">💾 내 필터로 저장</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px;padding-top:8px;border-top:1px dashed #e3e8f5;">
+        <input id="presetName" type="text" placeholder="필터 1+2 조합 이름 저장 (예: 사쿠야 핑크)" style="flex:1;min-width:140px;" />
+        <button type="button" class="btn primary" id="savePresetBtn">💾 조합 저장</button>
       </div>
       <div id="myPresetsWrap" class="pills"></div>
-      <p class="hint" id="ccDesc">Soft Blush: 밝기·채도 살짝 + 은은한 핑크 소프트 글로우 (내 기기 브라우저에만 안전하게 저장돼요!)</p>
+      <p class="hint" id="cc2Desc">필터 2를 고르면 필터 1 위에 원하는 색감으로 따로 겹쳐져요!</p>
     </div>
   </details>
 
   <!-- 3. 타이틀 · 폰트 · 컷아웃 -->
   <details class="acc">
     <summary>
-      <span>✨ 3. 타이틀 · 폰트 · 컷아웃 조절</span>
+      <span>✨ 4. 타이틀 · 폰트 · 컷아웃 조절</span>
       <span class="meta"><span id="sumTitle">LOVE · 단색</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
@@ -444,7 +475,7 @@
   <!-- 4. 비율 & 저장 -->
   <details class="acc">
     <summary>
-      <span>💾 4. 비율 · 크로마키 저장 옵션</span>
+      <span>💾 5. 비율 · 크로마키 저장 옵션</span>
       <span class="meta"><span id="sumRatio">16:9 · 투명 PNG</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
@@ -471,7 +502,7 @@
   <!-- 5. 캠코더 날짜 · 청춘 자막 오버레이 -->
   <details class="acc">
     <summary>
-      <span>📹 5. 캠코더 날짜 · 청춘 자막 오버레이</span>
+      <span>📹 6. 캠코더 날짜 · 청춘 자막 오버레이</span>
       <span class="meta"><span id="sumHud">끄기</span> <span class="chev">▸</span></span>
     </summary>
     <div class="acc-body">
@@ -545,6 +576,7 @@ const st = {
   w: 1280, h: 720, ratioLb: "orig", exportBg: "transparent",
   dot: "halftone", dotSize: 14, dotAlpha: 42, dotColor: "#1a1220", dotBlend: "multiply",
   cc: "blush", ccAmt: 70, cc2: "none", cc2Amt: 45, ccTintColor: "#ff70b8", fBr: 107, fCo: 102, fSa: 104, fSe: 3, fHu: 0, fGr: 0, fBl: 22, fFd: 6, fVg: 0,
+  cc2TintColor: "#82c4ff", f2Br: 100, f2Co: 100, f2Sa: 100, f2Se: 0, f2Hu: 0, f2Gr: 0, f2Bl: 0, f2Fd: 0, f2Vg: 0,
   hud: "none", hudDate: "FEB.02:1987", hudTime: "PM 08:26", hudSub1: "もし何もかもが永遠だったなら、", hudSub2: "만약 모든 것이 영원했다면",
   text: "LOVE", mode: "solid", fgColor: "#151218", fgAlpha: 90,
   fontSize: 100, track: 4, strokeW: 12, sx: 1, skew: 0, emFlat: true,
@@ -558,6 +590,8 @@ const ctx = cv.getContext("2d");
 function updateSummaries() {
   document.getElementById("sumDot").textContent = `${DOT_LABEL[st.dot]} · ${st.dotAlpha}%`;
   document.getElementById("sumCc").textContent = `${CC[st.cc].lb} · ${st.ccAmt}%`;
+  const sc2El = document.getElementById("sumCc2");
+  if (sc2El) sc2El.textContent = (st.cc2 && st.cc2 !== "none" && CC[st.cc2]) ? `${CC[st.cc2].lb} · ${st.cc2Amt}%` : "사용 안 함";
   document.getElementById("sumTitle").textContent = `${st.text || "없음"} · ${MODE_LABEL[st.mode]}`;
   document.getElementById("sumRatio").textContent = `${st.ratioLb === "orig" ? "원본 비율" : st.ratioLb} · ${st.exportBg === "transparent" ? "투명 PNG" : "배경색"}`;
 }
@@ -812,16 +846,16 @@ function draw() {
   const bc = base.getContext("2d");
   const r = CC[st.cc], amt = st.ccAmt / 100;
   const r2 = (st.cc2 && st.cc2 !== "none" && CC[st.cc2]) ? CC[st.cc2] : null;
-  const m2 = r2 ? (st.cc2Amt / 100) * 0.65 : 0;
-  const effBr = st.fBr + (r2 ? (r2.br - 100) * m2 : 0);
-  const effCo = st.fCo + (r2 ? (r2.co - 100) * m2 : 0);
-  const effSa = st.fSa + (r2 ? (r2.sa - 100) * m2 : 0);
-  const effSe = Math.max(0, st.fSe + (r2 ? r2.se * m2 : 0));
-  const effHu = st.fHu + (r2 ? r2.hu * m2 : 0);
-  const effGr = Math.min(100, st.fGr + (r2 ? r2.gr * m2 : 0));
-  const effBl = Math.min(100, st.fBl + (r2 ? r2.bl * m2 : 0));
-  const effFd = Math.min(100, (st.fFd || 0) + (r2 ? (r2.fd || 0) * m2 : 0));
-  const effVg = Math.min(100, st.fVg + (r2 ? r2.vg * m2 : 0));
+  const m2 = r2 ? (st.cc2Amt / 100) : 0;
+  const effBr = st.fBr + (r2 ? (st.f2Br - 100) * m2 : 0);
+  const effCo = st.fCo + (r2 ? (st.f2Co - 100) * m2 : 0);
+  const effSa = st.fSa + (r2 ? (st.f2Sa - 100) * m2 : 0);
+  const effSe = Math.max(0, st.fSe + (r2 ? st.f2Se * m2 : 0));
+  const effHu = st.fHu + (r2 ? st.f2Hu * m2 : 0);
+  const effGr = Math.min(100, st.fGr + (r2 ? st.f2Gr * m2 : 0));
+  const effBl = Math.min(100, st.fBl + (r2 ? st.f2Bl * m2 : 0));
+  const effFd = Math.min(100, (st.fFd || 0) + (r2 ? (st.f2Fd || 0) * m2 : 0));
+  const effVg = Math.min(100, st.fVg + (r2 ? st.f2Vg * m2 : 0));
   bc.save();
   bc.filter = `brightness(${effBr / 100}) contrast(${effCo / 100}) saturate(${effSa / 100}) sepia(${effSe / 100}) hue-rotate(${effHu}deg)`;
   if (st.photo) {
@@ -845,7 +879,7 @@ function draw() {
   }
   if (r2 && r2.tintAlpha > 0 && m2 > 0) {
     bc.save(); bc.globalAlpha = m2; bc.globalCompositeOperation = r2.mode;
-    bc.fillStyle = hex2rgba(r2.tintHex, r2.tintAlpha); bc.fillRect(0, 0, st.w, st.h); bc.restore();
+    bc.fillStyle = hex2rgba(st.cc2TintColor || r2.tintHex, r2.tintAlpha); bc.fillRect(0, 0, st.w, st.h); bc.restore();
   }
   if (effGr > 0) {
     const gAmt = effGr / 100;
@@ -1041,6 +1075,15 @@ function syncFilterSliders() {
     document.getElementById(vid).textContent = st[id] + suf;
   });
 }
+function syncFilter2Sliders() {
+  const map = [["f2Br","vF2Br","%"],["f2Co","vF2Co","%"],["f2Sa","vF2Sa","%"],["f2Se","vF2Se","%"],["f2Hu","vF2Hu","°"],["f2Gr","vF2Gr","%"],["f2Bl","vF2Bl","%"],["f2Fd","vF2Fd","%"],["f2Vg","vF2Vg","%"]];
+  map.forEach(([id, vid, suf]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = st[id];
+    const vl = document.getElementById(vid);
+    if (vl) vl.textContent = st[id] + suf;
+  });
+}
 
 function setDotSizeUI(val) {
   const n = Math.max(2, Math.min(60, Math.round(Number(val) || 14)));
@@ -1088,6 +1131,9 @@ function renderCustomPresets() {
       st.fBr = p.fBr ?? 100; st.fCo = p.fCo ?? 100; st.fSa = p.fSa ?? 100;
       st.fSe = p.fSe ?? 0; st.fHu = p.fHu ?? 0; st.fGr = p.fGr ?? 0;
       st.fBl = p.fBl ?? 0; st.fFd = p.fFd ?? 0; st.fVg = p.fVg ?? 0;
+      st.cc2TintColor = p.cc2TintColor || "#82c4ff";
+      st.f2Br = p.f2Br ?? 100; st.f2Co = p.f2Co ?? 100; st.f2Sa = p.f2Sa ?? 100; st.f2Se = p.f2Se ?? 0; st.f2Hu = p.f2Hu ?? 0; st.f2Gr = p.f2Gr ?? 0; st.f2Bl = p.f2Bl ?? 0; st.f2Fd = p.f2Fd ?? 0; st.f2Vg = p.f2Vg ?? 0;
+      syncFilter2Sliders();
       st.dot = p.dot || st.dot; st.dotAlpha = p.dotAlpha ?? st.dotAlpha;
       st.dotColor = p.dotColor || st.dotColor; st.dotBlend = p.dotBlend || st.dotBlend;
       setDotSizeUI(p.dotSize ?? st.dotSize);
@@ -1108,7 +1154,7 @@ document.getElementById("savePresetBtn").onclick = () => {
   const input = document.getElementById("presetName");
   const name = (input.value || "").trim() || `내 필터 ${customPresets.length + 1}`;
   customPresets.push({
-    name, cc: st.cc, ccAmt: st.ccAmt, cc2: st.cc2, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor,
+    name, cc: st.cc, ccAmt: st.ccAmt, cc2: st.cc2, cc2Amt: st.cc2Amt, ccTintColor: st.ccTintColor, cc2TintColor: st.cc2TintColor, f2Br: st.f2Br, f2Co: st.f2Co, f2Sa: st.f2Sa, f2Se: st.f2Se, f2Hu: st.f2Hu, f2Gr: st.f2Gr, f2Bl: st.f2Bl, f2Fd: st.f2Fd, f2Vg: st.f2Vg,
     fBr: st.fBr, fCo: st.fCo, fSa: st.fSa, fSe: st.fSe, fHu: st.fHu, fGr: st.fGr, fBl: st.fBl, fFd: st.fFd, fVg: st.fVg,
     dot: st.dot, dotSize: st.dotSize, dotAlpha: st.dotAlpha, dotColor: st.dotColor, dotBlend: st.dotBlend
   });
@@ -1118,7 +1164,37 @@ document.getElementById("savePresetBtn").onclick = () => {
   renderCustomPresets();
 };
 
-document.getElementById("cc2Sel").onchange = e => { st.cc2 = e.target.value; draw(); };
+document.getElementById("cc2Sel").onchange = e => {
+  st.cc2 = e.target.value;
+  const r2 = CC[st.cc2] || CC.none;
+  st.f2Br = r2.br; st.f2Co = r2.co; st.f2Sa = r2.sa; st.f2Se = r2.se; st.f2Hu = r2.hu;
+  st.f2Gr = r2.gr; st.f2Bl = r2.bl ?? 0; st.f2Fd = r2.fd ?? 0; st.f2Vg = r2.vg ?? 0;
+  st.cc2TintColor = r2.tintHex || "#82c4ff";
+  const t2 = document.getElementById("cc2TintColor");
+  if (t2) t2.value = st.cc2TintColor;
+  document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.toggle("active", s.dataset.c === st.cc2TintColor));
+  const d2 = document.getElementById("cc2Desc");
+  if (d2) d2.textContent = st.cc2 === "none" ? "필터 2를 고르면 필터 1 위에 원하는 색감으로 따로 겹쳐져요!" : r2.desc;
+  syncFilter2Sliders();
+  syncQuickToggleUI();
+  draw();
+};
+document.querySelectorAll("#cc2TintSwatches .sw").forEach(sw => {
+  sw.onclick = () => {
+    st.cc2TintColor = sw.dataset.c;
+    document.getElementById("cc2TintColor").value = st.cc2TintColor;
+    document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.toggle("active", s === sw));
+    draw();
+  };
+});
+document.getElementById("cc2TintColor").oninput = e => {
+  st.cc2TintColor = e.target.value;
+  document.querySelectorAll("#cc2TintSwatches .sw").forEach(s => s.classList.remove("active"));
+  draw();
+};
+rng("f2Br", "vF2Br", "f2Br", "%"); rng("f2Co", "vF2Co", "f2Co", "%"); rng("f2Sa", "vF2Sa", "f2Sa", "%");
+rng("f2Se", "vF2Se", "f2Se", "%"); rng("f2Hu", "vF2Hu", "f2Hu", "°"); rng("f2Gr", "vF2Gr", "f2Gr", "%");
+rng("f2Bl", "vF2Bl", "f2Bl", "%"); rng("f2Fd", "vF2Fd", "f2Fd", "%"); rng("f2Vg", "vF2Vg", "f2Vg", "%");
 rng("cc2Amt", "vCc2Amt", "cc2Amt", "%");
 document.querySelectorAll("#ccTintSwatches .sw").forEach(sw => {
   sw.onclick = () => {
@@ -1334,7 +1410,7 @@ if (ccAmtTopEl) {
 function enhanceEditableSliders() {
   document.querySelectorAll('input[type="range"]').forEach(rng => {
     if (rng.dataset.numBound) return;
-    if (rng.id === "dotSize") return;
+    if (rng.id === "dotSize" || rng.id === "ccAmt") return;
     rng.dataset.numBound = "1";
     const wrap = document.createElement("div");
     wrap.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;";
@@ -1369,6 +1445,7 @@ enhanceEditableSliders();
 renderFonts();
 renderCustomPresets();
 syncFilterSliders();
+syncFilter2Sliders();
 document.fonts.ready.then(() => { updateFontStatus(); draw(); });
 setTimeout(updateFontStatus, 1200);
 draw();
