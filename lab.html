@@ -141,6 +141,13 @@
       <button type="button" class="pill" data-qr="3:4">3:4</button>
       <button type="button" class="pill" data-qr="1:1">1:1</button>
     </div>
+    <div class="pills" id="quickOffBar" style="justify-content:center;width:100%;gap:5px;">
+      <button type="button" class="pill" id="offDotBtn" style="font-size:11px;padding:5px 10px;">● 도트 끄기</button>
+      <button type="button" class="pill" id="offCcBtn" style="font-size:11px;padding:5px 10px;">🎨 색감 끄기</button>
+      <button type="button" class="pill" id="offTitleBtn" style="font-size:11px;padding:5px 10px;">✨ 글자 끄기</button>
+      <button type="button" class="pill" id="offHudBtn" style="font-size:11px;padding:5px 10px;">📹 자막/CAM 끄기</button>
+      <button type="button" class="pill" id="resetAllBtn" style="font-size:11px;padding:5px 10px;border-color:#ff5ca8;color:#d63384;">🔄 전체 끄기</button>
+    </div>
     <div id="photoCtrl" style="width:100%;display:none;background:#f8fafc;border:1px solid #e7eaf2;border-radius:12px;padding:10px 12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:11.5px;font-weight:800;color:#374151;">🖼️ 사진 위치 · 확대 조절</span>
@@ -1062,6 +1069,35 @@ rng("shapeY", "vShapeY", "shapeY", "%");
 rng("pZoom", "vPZoom", "pZoom", "%");
 rng("pX", "vPX", "pX", "%");
 rng("pY", "vPY", "pY", "%");
+
+function doOffDot() {
+  st.dot = "none";
+  document.querySelectorAll("#dotPills .pill").forEach(b => b.classList.toggle("active", b.dataset.dot === "none"));
+}
+function doOffCc() {
+  st.cc = "none"; st.cc2 = "none"; st.ccAmt = 0; st.cc2Amt = 0;
+  st.fBr = 100; st.fCo = 100; st.fSa = 100; st.fSe = 0; st.fHu = 0; st.fGr = 0; st.fBl = 0; st.fVg = 0;
+  document.querySelectorAll("#ccPills .pill").forEach(b => b.classList.toggle("active", b.dataset.cc === "none"));
+  document.getElementById("cc2Sel").value = "none";
+  document.getElementById("ccAmt").value = 0; document.getElementById("vCcAmt").textContent = "0%";
+  document.getElementById("cc2Amt").value = 0; document.getElementById("vCc2Amt").textContent = "0%";
+  syncFilterSliders();
+  document.getElementById("ccDesc").textContent = CC.none.desc;
+}
+function doOffTitle() {
+  st.mode = "off";
+  document.querySelectorAll("#modePills .pill").forEach(b => b.classList.toggle("active", b.dataset.mode === "off"));
+}
+function doOffHud() {
+  st.hud = "none";
+  document.querySelectorAll("#hudPills .pill").forEach(b => b.classList.toggle("active", b.dataset.hud === "none"));
+  document.getElementById("sumHud").textContent = "끄기";
+}
+document.getElementById("offDotBtn").onclick = () => { doOffDot(); draw(); };
+document.getElementById("offCcBtn").onclick = () => { doOffCc(); draw(); };
+document.getElementById("offTitleBtn").onclick = () => { doOffTitle(); draw(); };
+document.getElementById("offHudBtn").onclick = () => { doOffHud(); draw(); };
+document.getElementById("resetAllBtn").onclick = () => { doOffDot(); doOffCc(); doOffTitle(); doOffHud(); draw(); };
 
 renderFonts();
 renderCustomPresets();
