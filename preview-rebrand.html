@@ -116,20 +116,27 @@
     <!-- 2. 피치톡 -->
     <div class="card">
       <div class="top">
-        <div class="ico-lg" style="background:linear-gradient(135deg,#FFE85C,#FFD43B);">
-          <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
-            <path d="M23 9C13.6 9 6 15.1 6 22.6c0 4.8 3.1 9 7.8 11.4-.4 1.6-1.7 5.2-1.8 5.6 0 .4.4.7.8.4.4-.2 4.9-3.2 6.8-4.5 1.1.2 2.2.3 3.4.3 9.4 0 17-6.1 17-13.2C40 15.1 32.4 9 23 9Z" fill="#3B2A1A"/>
-            <path d="M23 17.5c-1.8-2.2-5.4-1.5-5.6 1.6-.2 2.8 3.2 5.4 5.6 7 2.4-1.6 5.8-4.2 5.6-7-.2-3.1-3.8-3.8-5.6-1.6Z" fill="#FF8FA3"/>
-            <path d="M23 16.5c.8-2.2 2.9-3.1 4.4-2.5-.6 2.1-2.5 3.1-4.4 2.5Z" fill="#74C69D"/>
+        <div class="ico-lg" style="background:linear-gradient(135deg,#FFE85C,#FFD02E);overflow:hidden;">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+            <defs>
+              <mask id="peachCutLg">
+                <rect width="80" height="80" fill="#fff"/>
+                <!-- 중앙을 큼직하게 뚫는 복숭아 실루엣 -->
+                <path d="M40 24.5C34.2 19 23.2 21.8 21.5 32.5C19.6 44.5 29.8 55.8 40 61.5C50.2 55.8 60.4 44.5 58.5 32.5C56.8 21.8 45.8 19 40 24.5Z" fill="#000"/>
+                <!-- 작은 잎사귀 -->
+                <path d="M41.5 21.8C43.2 15.2 49.8 12.2 54.8 14.2C53 20 47.2 23.2 41.5 21.8Z" fill="#000"/>
+              </mask>
+            </defs>
+            <rect width="80" height="80" fill="#3B2618" mask="url(#peachCutLg)"/>
           </svg>
         </div>
         <div class="meta">
           <div class="name">피치톡</div>
           <div class="en">PeachTalk · 채팅방 에딧</div>
-          <span class="chg">기존 카카오톡 → 이름·아이콘 변경</span>
+          <span class="chg">기존 카카오톡 → 복숭아 컷아웃</span>
         </div>
       </div>
-      <div class="desc">익숙한 노랑(#FFD43B)은 유지하고, 갈색 말풍선 안에 복숭아 하트와 작은 잎을 넣어 귀엽게 틀었어요.</div>
+      <div class="desc">갈색 네모를 중앙의 큼직한 복숭아 실루엣(잎사귀 포함)으로 뻥 뚫어, 노란 배경(#FFD02E)이 시원하게 비치게 만들었어요.</div>
       <div class="hdr-prev">
         <span style="font-size:11px;color:#6b7280;font-weight:700;">탭 이름 예시</span>
         <div class="hdr-logo"><span>🍑 피치톡</span></div>
@@ -137,8 +144,17 @@
       <div class="banner-box">
         <span class="banner-lbl">알림 배너 미리보기</span>
         <div class="banner">
-          <div class="ico-sm" style="background:linear-gradient(135deg,#FFE85C,#FFD43B);">
-            <svg width="21" height="21" viewBox="0 0 46 46" fill="none"><path d="M23 9C13.6 9 6 15.1 6 22.6c0 4.8 3.1 9 7.8 11.4-.4 1.6-1.7 5.2-1.8 5.6 0 .4.4.7.8.4.4-.2 4.9-3.2 6.8-4.5 1.1.2 2.2.3 3.4.3 9.4 0 17-6.1 17-13.2C40 15.1 32.4 9 23 9Z" fill="#3B2A1A"/><path d="M23 17.5c-1.8-2.2-5.4-1.5-5.6 1.6-.2 2.8 3.2 5.4 5.6 7 2.4-1.6 5.8-4.2 5.6-7-.2-3.1-3.8-3.8-5.6-1.6Z" fill="#FF8FA3"/></svg>
+          <div class="ico-sm" style="background:linear-gradient(135deg,#FFE85C,#FFD02E);overflow:hidden;">
+            <svg width="34" height="34" viewBox="0 0 80 80" fill="none">
+              <defs>
+                <mask id="peachCutSm">
+                  <rect width="80" height="80" fill="#fff"/>
+                  <path d="M40 24.5C34.2 19 23.2 21.8 21.5 32.5C19.6 44.5 29.8 55.8 40 61.5C50.2 55.8 60.4 44.5 58.5 32.5C56.8 21.8 45.8 19 40 24.5Z" fill="#000"/>
+                  <path d="M41.5 21.8C43.2 15.2 49.8 12.2 54.8 14.2C53 20 47.2 23.2 41.5 21.8Z" fill="#000"/>
+                </mask>
+              </defs>
+              <rect width="80" height="80" fill="#3B2618" mask="url(#peachCutSm)"/>
+            </svg>
           </div>
           <div class="b-txt">
             <div class="b-top"><span class="b-title">후지나가 사쿠야</span><span class="b-time">방금</span></div>
@@ -151,20 +167,32 @@
     <!-- 3. 픽로그 -->
     <div class="card">
       <div class="top">
-        <div class="ico-lg" style="background:linear-gradient(135deg,#833AB4 0%,#E1306C 52%,#FCAF45 100%);">
-          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
-            <rect x="7" y="8" width="30" height="28" rx="9" stroke="#fff" stroke-width="3.2"/>
-            <circle cx="22" cy="22" r="7" stroke="#fff" stroke-width="3.2"/>
-            <path d="M29.8 13.8l1.2 2.1 2.1 1.2-2.1 1.2-1.2 2.1-1.2-2.1-2.1-1.2 2.1-1.2 1.2-2.1Z" fill="#fff"/>
+        <div class="ico-lg" style="background:radial-gradient(circle at 22% 108%,#FFD66B 0%,#FF7A45 28%,#E1306C 60%,#7B2FF7 100%);">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+            <!-- 폴라로이드/카메라 통합 프레임 -->
+            <rect x="7" y="10" width="38" height="33" rx="10" fill="#fff" fill-opacity=".20"/>
+            <path d="M19 10l2.2-3.4c.5-.8 1.4-1.3 2.4-1.3h4.8c1 0 1.9.5 2.4 1.3L33 10" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="7" y="10" width="38" height="33" rx="10" stroke="#fff" stroke-width="3.4"/>
+            <!-- 중앙 이중 렌즈 + 하이라이트 -->
+            <circle cx="26" cy="26.5" r="9.2" fill="#fff"/>
+            <circle cx="26" cy="26.5" r="5.6" fill="url(#plLens)"/>
+            <circle cx="28.3" cy="24.2" r="1.7" fill="#fff" fill-opacity=".95"/>
+            <defs>
+              <linearGradient id="plLens" x1="20" y1="21" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#9B38F5"/>
+                <stop offset=".55" stop-color="#E1306C"/>
+                <stop offset="1" stop-color="#FF9A3C"/>
+              </linearGradient>
+            </defs>
           </svg>
         </div>
         <div class="meta">
           <div class="name">픽로그</div>
           <div class="en">PicLog · 피드·스토리·DM·릴스</div>
-          <span class="chg">기존 인스타그램 → 이름·아이콘 변경</span>
+          <span class="chg">기존 인스타그램 → 카메라·렌즈 리디자인</span>
         </div>
       </div>
-      <div class="desc">시그니처 보라·핑크·노랑 그라데이션은 유지하되, 카메라 점을 작은 반짝이 별(✦)로 바꿔 차별화했어요.</div>
+      <div class="desc">시그니처 보라·핑크·오렌지·골드 그라데이션 위에 상단 뷰파인더 탭 + 반투명 바디 + 그라데이션 이중 렌즈를 대칭으로 잡았어요.</div>
       <div class="hdr-prev">
         <span style="font-size:11px;color:#6b7280;font-weight:700;">탭 이름 예시</span>
         <div class="hdr-logo"><span>📷 픽로그 에딧</span></div>
@@ -172,8 +200,14 @@
       <div class="banner-box">
         <span class="banner-lbl">알림 배너 미리보기</span>
         <div class="banner">
-          <div class="ico-sm" style="background:linear-gradient(135deg,#833AB4 0%,#E1306C 52%,#FCAF45 100%);">
-            <svg width="20" height="20" viewBox="0 0 44 44" fill="none"><rect x="7" y="8" width="30" height="28" rx="9" stroke="#fff" stroke-width="3.6"/><circle cx="22" cy="22" r="7" stroke="#fff" stroke-width="3.6"/><path d="M30 13.6l1.3 2.2 2.2 1.3-2.2 1.3-1.3 2.2-1.3-2.2-2.2-1.3 2.2-1.3 1.3-2.2Z" fill="#fff"/></svg>
+          <div class="ico-sm" style="background:radial-gradient(circle at 22% 108%,#FFD66B 0%,#FF7A45 28%,#E1306C 60%,#7B2FF7 100%);">
+            <svg width="24" height="24" viewBox="0 0 52 52" fill="none">
+              <path d="M19 10l2.2-3.4c.5-.8 1.4-1.3 2.4-1.3h4.8c1 0 1.9.5 2.4 1.3L33 10" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="7" y="10" width="38" height="33" rx="10" stroke="#fff" stroke-width="3.8"/>
+              <circle cx="26" cy="26.5" r="9.2" fill="#fff"/>
+              <circle cx="26" cy="26.5" r="5.3" fill="#E1306C"/>
+              <circle cx="28.3" cy="24.2" r="1.8" fill="#fff"/>
+            </svg>
           </div>
           <div class="b-txt">
             <div class="b-top"><span class="b-title">픽로그</span><span class="b-time">1분 전</span></div>
