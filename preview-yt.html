@@ -63,7 +63,7 @@
   }
   .panel-head h1{font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;}
   .panel-scroll{flex:1;overflow-y:auto;padding:12px 14px 40px;display:flex;flex-direction:column;gap:10px;}
-  .acc{border:1px solid #e5e7eb;border-radius:12px;background:#fff;overflow:hidden;}
+  .acc{border:1px solid #e5e7eb;border-radius:12px;background:#fff;overflow:hidden;flex-shrink:0;}
   .acc-h{
     width:100%;display:flex;align-items:center;justify-content:space-between;
     padding:11px 13px;background:#f9fafb;border:0;font-size:12.5px;font-weight:800;
@@ -223,11 +223,14 @@
   .yt-player-placeholder .big{font-size:28px;font-weight:800;letter-spacing:-.5px;}
   .yt-player-placeholder .sm{font-size:12px;opacity:.75;}
 
+  .yt-root.mobile .yt-player-placeholder{justify-content:flex-start;padding-top:18px;gap:4px;}
+  .yt-root.mobile .yt-player-placeholder .big{font-size:15px;opacity:.7;}
+  .yt-root.mobile .yt-player-placeholder .sm{font-size:10.5px;opacity:.6;}
   .yt-cc-wrap{
     position:absolute;left:50%;transform:translateX(-50%);bottom:54px;z-index:4;
-    max-width:86%;text-align:center;pointer-events:none;
+    width:max-content;max-width:92%;text-align:center;pointer-events:none;
   }
-  .yt-root.mobile .yt-cc-wrap{bottom:28px;}
+  .yt-root.mobile .yt-cc-wrap{bottom:30px;max-width:94%;}
   .yt-cc-text{
     display:inline-block;background:rgba(8,8,8,.78);color:#fff;
     padding:4px 10px;border-radius:4px;font-weight:500;line-height:1.35;
@@ -637,7 +640,7 @@
       prog:38,
       showCC:true,
       ccText:'오늘도 기다려 줘서 고마워요 🎀',
-      ccSize:15,
+      ccSize:14,
       title:'[VLOG] 사쿠야랑 리쿠의 도쿄 디저트 투어 🍰 | 쿠냥즈의 하루',
       views:'14만회',
       date:'2시간 전',
