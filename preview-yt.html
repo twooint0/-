@@ -211,6 +211,22 @@
     position:relative;width:100%;aspect-ratio:16/9;background:#111;overflow:hidden;cursor:pointer;
   }
   .yt-root.desktop .yt-player{border-radius:12px;}
+  .yt-player.frame-preview{
+    background:
+      linear-gradient(45deg,#cbd5e1 25%,transparent 25%),
+      linear-gradient(-45deg,#cbd5e1 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#cbd5e1 75%),
+      linear-gradient(-45deg,transparent 75%,#cbd5e1 75%);
+    background-size:20px 20px;
+    background-position:0 0,0 10px,10px -10px,-10px 0;
+    background-color:#f1f5f9;
+  }
+  .yt-player.frame-preview .yt-player-bg,
+  .yt-player.frame-preview .yt-player-placeholder{opacity:0 !important;}
+  .yt-player.frame-export-hide .yt-player-bg,
+  .yt-player.frame-export-hide .yt-player-placeholder{visibility:hidden !important;}
+  .yt-player.frame-export-hide.no-ov .yt-ctrl-overlay,
+  .yt-player.frame-export-hide.no-ov .yt-cc-wrap{visibility:hidden !important;}
   .yt-player-bg{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     user-select:none;-webkit-user-drag:none;
@@ -464,6 +480,7 @@
       <div class="tb-sep"></div>
       <button type="button" class="tb-btn" id="tbLock">✏️ 편집 중</button>
       <button type="button" class="tb-btn" id="tbPanel">⚙️ 설정 접기</button>
+      <button type="button" class="tb-btn" id="tbSaveFrame">🪟 틀만 저장</button>
       <button type="button" class="tb-btn red" id="tbSave">📸 PNG 저장</button>
     </div>
 
@@ -523,14 +540,25 @@
       </div>
 
       <div class="acc open">
-        <button type="button" class="acc-h">🎬 플레이어 · 자막 (CC)</button>
+        <button type="button" class="acc-h">🎬 플레이어 · 영상 · 자막 (CC)</button>
         <div class="acc-b">
           <div class="row">
-            <button type="button" class="sm-btn" id="btnThumbUpload">🖼️ 영상 화면 사진 올리기</button>
+            <button type="button" class="sm-btn" id="btnThumbUpload">🖼️ 사진 올리기</button>
+            <button type="button" class="sm-btn" id="btnVideoUpload">🎬 영상 올리기</button>
+          </div>
+          <div class="row" id="videoCtrlRow" style="display:none;">
+            <button type="button" class="sm-btn" id="btnVidPlay">⏸ 일시정지</button>
+            <button type="button" class="sm-btn" id="btnVidMute">🔇 음소거 중</button>
             <button type="button" class="sm-btn danger" id="btnThumbClear">제거</button>
           </div>
+          <div class="row" id="imgClearRow">
+            <button type="button" class="sm-btn danger" id="btnImgClearOnly" style="width:100%;">미디어 제거</button>
+          </div>
+          <p class="hint" style="margin-top:-2px;">MP4·MOV·WebM 영상 지원 (새로고침하면 영상은 다시 올려 주세요).</p>
           <div class="range-row"><span>확대</span><input type="range" id="rngThumbScale" min="100" max="220" step="2"><span class="range-val" id="valThumbScale"></span></div>
           <div class="range-row"><span>세로 위치</span><input type="range" id="rngThumbY" min="0" max="100" step="1"><span class="range-val" id="valThumbY"></span></div>
+          <label class="chk-row"><span>🪟 투명 틀 미리보기 (영상 칸 비우기)</span><input type="checkbox" id="chkFramePrev"></label>
+          <label class="chk-row"><span>틀만 저장 시 컨트롤·자막 포함</span><input type="checkbox" id="chkFrameKeepOv"></label>
           <label class="chk-row"><span>재생 컨트롤 표시</span><input type="checkbox" id="chkControls"></label>
           <div class="row">
             <div><span class="lbl">현재 시간</span><input class="inp" id="inpCurTime"></div>
@@ -592,6 +620,7 @@
 </div>
 
 <input type="file" id="tkHiddenFile" accept="image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;">
+<input type="file" id="tkHiddenVideo" accept="video/*,image/*" style="position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;">
 
 <script>
 (function(){
@@ -634,6 +663,8 @@
       thumbImg:'',
       thumbScale:100,
       thumbY:50,
+      framePreview:false,
+      frameKeepOv:false,
       showControls:true,
       curTime:'1:24',
       durTime:'3:42',
@@ -717,6 +748,49 @@
     fileInp.click();
   }
 
+  // 플레이어 영상/사진 공용 (영상은 메모리 ObjectURL로 유지 — localStorage 용량 초과 방지)
+  let playerVideoUrl = '';
+  let playerVideoMuted = true;
+  let playerVideoPlaying = true;
+  const mediaInp = document.getElementById('tkHiddenVideo');
+  function clearPlayerVideo(){
+    if(playerVideoUrl){ try{ URL.revokeObjectURL(playerVideoUrl); }catch(e){} playerVideoUrl = ''; }
+    playerVideoPlaying = true;
+  }
+  function fmtDur(sec){
+    sec = Math.max(0, Math.floor(sec||0));
+    const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    const ss = String(s).padStart(2,'0');
+    return h>0 ? `${h}:${String(m).padStart(2,'0')}:${ss}` : `${m}:${ss}`;
+  }
+  mediaInp.addEventListener('change', ()=>{
+    const f = mediaInp.files && mediaInp.files[0];
+    if(!f){ mediaInp.value=''; return; }
+    if(f.type && f.type.startsWith('video/')){
+      clearPlayerVideo();
+      S.thumbImg = '';
+      S.framePreview = false;
+      playerVideoUrl = URL.createObjectURL(f);
+      playerVideoPlaying = true;
+      saveState(); syncPanelInputs(); renderCanvas();
+      mediaInp.value = '';
+    } else {
+      const r = new FileReader();
+      r.onloadend = ()=>{
+        if(r.result){
+          clearPlayerVideo();
+          S.thumbImg = String(r.result);
+          S.framePreview = false;
+          saveState(); syncPanelInputs(); renderCanvas();
+        }
+        mediaInp.value = '';
+      };
+      r.onerror = ()=>{ mediaInp.value = ''; };
+      r.readAsDataURL(f);
+    }
+  });
+  function pickPlayerMedia(){ mediaInp.click(); }
+
   // SVG 아이콘 모음
   const SVG = {
     ytLogo:`<svg width="29" height="20" viewBox="0 0 29 20" fill="none"><path d="M27.97 3.12A3.55 3.55 0 0 0 25.47.6C23.27 0 14.43 0 14.43 0S5.6 0 3.4.6A3.55 3.55 0 0 0 .9 3.12C.3 5.34.3 10 .3 10s0 4.66.6 6.88a3.55 3.55 0 0 0 2.5 2.52c2.2.6 11.03.6 11.03.6s8.84 0 11.04-.6a3.55 3.55 0 0 0 2.5-2.52c.6-2.22.6-6.88.6-6.88s0-4.66-.6-6.88Z" fill="#FF0033"/><path d="M11.6 14.28 18.92 10 11.6 5.72v8.56Z" fill="#fff"/></svg>`,
@@ -761,9 +835,14 @@
   }
 
   function renderPlayer(isDesk){
-    const bg = S.thumbImg
-      ? `<img class="yt-player-bg" src="${S.thumbImg}" style="object-position:50% ${S.thumbY}%;transform:scale(${S.thumbScale/100});" alt="">`
-      : `<div class="yt-player-placeholder"><div class="big">▶ 16:9</div><div class="sm">여기를 클릭해서 영상 화면 사진을 올려 보세요</div></div>`;
+    let bg;
+    if(playerVideoUrl){
+      bg = `<video class="yt-player-bg" id="ytVidEl" src="${playerVideoUrl}" ${playerVideoPlaying?'autoplay':''} loop ${playerVideoMuted?'muted':''} playsinline style="object-position:50% ${S.thumbY}%;transform:scale(${S.thumbScale/100});"></video>`;
+    } else if(S.thumbImg){
+      bg = `<img class="yt-player-bg" src="${S.thumbImg}" style="object-position:50% ${S.thumbY}%;transform:scale(${S.thumbScale/100});" alt="">`;
+    } else {
+      bg = `<div class="yt-player-placeholder"><div class="big">▶ 16:9</div><div class="sm">여기를 클릭해서 사진이나 영상을 올려 보세요</div></div>`;
+    }
 
     const cc = (S.showCC && S.ccText.trim())
       ? `<div class="yt-cc-wrap"><span class="yt-cc-text" style="font-size:${S.ccSize}px" data-bind="ccText" contenteditable="true">${esc(S.ccText)}</span></div>`
@@ -775,7 +854,7 @@
         <div class="yt-ctrl-top">
           ${!isDesk ? `${SVG.ccBox}${SVG.gear}` : ''}
         </div>
-        ${!isDesk ? `<div class="yt-ctrl-center">${SVG.prev}<div class="yt-play-circle">${SVG.pause}</div>${SVG.next}</div>` : ''}
+        ${!isDesk ? `<div class="yt-ctrl-center">${SVG.prev}<div class="yt-play-circle">${playerVideoUrl && !playerVideoPlaying ? SVG.play : SVG.pause}</div>${SVG.next}</div>` : ''}
         <div class="yt-ctrl-bottom">
           ${!isDesk ? `<div class="yt-mob-time-row"><span>${esc(S.curTime)} <span style="opacity:.72">/ ${esc(S.durTime)}</span></span>${SVG.fs}</div>` : ''}
           <div class="yt-prog-bar">
@@ -785,13 +864,13 @@
           </div>
           ${isDesk ? `
             <div class="yt-desk-btns">
-              <div class="yt-desk-btns-l">${SVG.play}${SVG.next}${SVG.vol}<span class="yt-time-pill">${esc(S.curTime)} <span class="dim">/ ${esc(S.durTime)}</span></span></div>
+              <div class="yt-desk-btns-l">${playerVideoUrl && playerVideoPlaying ? SVG.pause : SVG.play}${SVG.next}${SVG.vol}<span class="yt-time-pill">${esc(S.curTime)} <span class="dim">/ ${esc(S.durTime)}</span></span></div>
               <div class="yt-desk-btns-r">${SVG.ccBox}${SVG.gear}${SVG.fs}</div>
             </div>` : ''}
         </div>
       </div>` : '';
 
-    return `<div class="yt-player yt-photo-slot" id="ytPlayer">${bg}${cc}${ctrl}</div>`;
+    return `<div class="yt-player yt-photo-slot${S.framePreview?' frame-preview':''}" id="ytPlayer">${bg}${cc}${ctrl}</div>`;
   }
 
   function renderComments(t){
@@ -1025,13 +1104,24 @@
       });
     });
 
-    // 이미지 클릭 업로드
+    // 이미지/영상 클릭 업로드
     const pl = document.getElementById('ytPlayer');
     if(pl) pl.addEventListener('click', e=>{
       if(document.body.classList.contains('tk-view-locked')) return;
       if(e.target.closest('[contenteditable="true"]')) return;
-      pickImage(url=>{ S.thumbImg = url; saveState(); renderCanvas(); });
+      pickPlayerMedia();
     });
+    const vid = document.getElementById('ytVidEl');
+    if(vid){
+      vid.muted = playerVideoMuted;
+      if(playerVideoPlaying){ vid.play().catch(()=>{}); } else { vid.pause(); }
+      vid.addEventListener('loadedmetadata', ()=>{
+        if(isFinite(vid.duration) && vid.duration > 0){
+          S.durTime = fmtDur(vid.duration);
+          saveState(); syncPanelInputs();
+        }
+      }, {once:true});
+    }
     const ca = document.getElementById('ytChanAv');
     if(ca) ca.addEventListener('click', ()=>{
       if(document.body.classList.contains('tk-view-locked')) return;
@@ -1090,6 +1180,18 @@
     document.getElementById('valThumbScale').textContent = S.thumbScale + '%';
     document.getElementById('rngThumbY').value = S.thumbY;
     document.getElementById('valThumbY').textContent = S.thumbY + '%';
+    document.getElementById('chkFramePrev').checked = !!S.framePreview;
+    document.getElementById('chkFrameKeepOv').checked = !!S.frameKeepOv;
+    const vRow = document.getElementById('videoCtrlRow');
+    const iRow = document.getElementById('imgClearRow');
+    if(vRow && iRow){
+      vRow.style.display = playerVideoUrl ? 'flex' : 'none';
+      iRow.style.display = (!playerVideoUrl && S.thumbImg) ? 'flex' : 'none';
+    }
+    const bvp = document.getElementById('btnVidPlay');
+    if(bvp) bvp.textContent = playerVideoPlaying ? '⏸ 일시정지' : '▶ 재생';
+    const bvm = document.getElementById('btnVidMute');
+    if(bvm) bvm.textContent = playerVideoMuted ? '🔇 음소거 중' : '🔊 소리 켜짐';
     document.getElementById('chkControls').checked = S.showControls;
     document.getElementById('inpCurTime').value = S.curTime;
     document.getElementById('inpDurTime').value = S.durTime;
@@ -1271,7 +1373,7 @@
   };
 
   // 체크/인풋 바인딩
-  const mapChk = {chkSb:'showSb', chkMobFullCmt:'mobFullCmt', chkShowRec:'showRec', chkControls:'showControls', chkCC:'showCC', chkVerified:'verified'};
+  const mapChk = {chkSb:'showSb', chkMobFullCmt:'mobFullCmt', chkShowRec:'showRec', chkFramePrev:'framePreview', chkFrameKeepOv:'frameKeepOv', chkControls:'showControls', chkCC:'showCC', chkVerified:'verified'};
   Object.entries(mapChk).forEach(([id,k])=>{
     document.getElementById(id).addEventListener('change', e=>{ S[k]=e.target.checked; saveState(); renderCanvas(); });
   });
@@ -1288,33 +1390,98 @@
     });
   });
 
-  document.getElementById('btnThumbUpload').onclick = ()=>pickImage(u=>{ S.thumbImg=u; saveState(); renderCanvas(); });
-  document.getElementById('btnThumbClear').onclick = ()=>{ S.thumbImg=''; saveState(); renderCanvas(); };
+  document.getElementById('btnThumbUpload').onclick = ()=>pickImage(u=>{ clearPlayerVideo(); S.thumbImg=u; S.framePreview=false; saveState(); syncPanelInputs(); renderCanvas(); });
+  document.getElementById('btnVideoUpload').onclick = ()=>pickPlayerMedia();
+  document.getElementById('btnThumbClear').onclick = ()=>{ clearPlayerVideo(); S.thumbImg=''; saveState(); syncPanelInputs(); renderCanvas(); };
+  document.getElementById('btnImgClearOnly').onclick = ()=>{ clearPlayerVideo(); S.thumbImg=''; saveState(); syncPanelInputs(); renderCanvas(); };
+  document.getElementById('btnVidPlay').onclick = ()=>{
+    playerVideoPlaying = !playerVideoPlaying;
+    syncPanelInputs(); renderCanvas();
+  };
+  document.getElementById('btnVidMute').onclick = ()=>{
+    playerVideoMuted = !playerVideoMuted;
+    const vid = document.getElementById('ytVidEl');
+    if(vid) vid.muted = playerVideoMuted;
+    syncPanelInputs();
+  };
   document.getElementById('btnChanAv').onclick = ()=>pickImage(u=>{ S.chanImg=u; saveState(); renderCanvas(); });
   document.getElementById('btnChanAvClear').onclick = ()=>{ S.chanImg=''; saveState(); renderCanvas(); };
   document.getElementById('btnReset').onclick = ()=>{
     if(!confirm('유튜브 에딧 내용을 기본값으로 초기화할까요?')) return;
+    clearPlayerVideo();
     S = defaultState(); saveState(); syncPanelInputs(); renderCommentEditors(); renderRecEditors(); renderCanvas();
   };
 
-  // PNG 저장 (modern-screenshot)
-  document.getElementById('tbSave').onclick = async (e)=>{
-    const btn = e.currentTarget;
+  function punchPlayerHole(cv, root, player, scale){
+    const rr = root.getBoundingClientRect();
+    const pr = player.getBoundingClientRect();
+    const curScaleX = rr.width > 0 ? root.offsetWidth / rr.width : 1;
+    const curScaleY = rr.height > 0 ? root.offsetHeight / rr.height : 1;
+    const x = (pr.left - rr.left) * curScaleX * scale;
+    const y = (pr.top - rr.top) * curScaleY * scale;
+    const w = pr.width * curScaleX * scale;
+    const h = pr.height * curScaleY * scale;
+    const r = S.layout === 'desktop' ? 12 * scale : 0;
+    const ctx = cv.getContext('2d');
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    if(ctx.roundRect && r > 0){
+      ctx.roundRect(x, y, w, h, r);
+    } else if(r > 0){
+      ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+      ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+      ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+
+  async function exportPng(frameOnly, btn){
     const old = btn.textContent;
     btn.textContent = '⏳ 저장 중...';
     btn.disabled = true;
+    const node = document.getElementById('ytRoot');
+    const pl = document.getElementById('ytPlayer');
+    const wasPrev = pl && pl.classList.contains('frame-preview');
     try{
       if(document.fonts && document.fonts.ready) await document.fonts.ready;
-      const node = document.getElementById('ytRoot');
       const w = Math.round(node.offsetWidth);
       const h = Math.round(node.offsetHeight);
       const scale = S.layout==='desktop' ? 2 : 3;
-      const opts = {width:w, height:h, scale, backgroundColor: S.theme==='dark'?'#0f0f0f':'#ffffff'};
+      const bgCol = S.theme==='dark'?'#0f0f0f':'#ffffff';
+      const opts = {width:w, height:h, scale, backgroundColor: frameOnly ? null : bgCol};
+
+      if(frameOnly && pl){
+        pl.classList.remove('frame-preview');
+        pl.classList.add('frame-export-hide');
+        if(!S.frameKeepOv) pl.classList.add('no-ov');
+      }
+
+      let cv = null;
+      if(frameOnly && window.modernScreenshot && window.modernScreenshot.domToCanvas){
+        // 틀만 저장: 먼저 외곽 배경 포함 캡처 후 플레이어 16:9 영역을 투명으로 뚫음
+        cv = await window.modernScreenshot.domToCanvas(node, {width:w, height:h, scale, backgroundColor: bgCol});
+        if(pl) punchPlayerHole(cv, node, pl, scale);
+        const blob = await new Promise(res=>cv.toBlob(res,'image/png'));
+        if(!blob) throw new Error('저장 엔진을 불러오지 못했어요');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `youtube-frame-only-${S.layout}-${Date.now()}.png`;
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+        return;
+      }
+
       let blob = null;
       if(window.modernScreenshot && window.modernScreenshot.domToBlob){
         blob = await window.modernScreenshot.domToBlob(node, opts);
       } else if(window.modernScreenshot && window.modernScreenshot.domToCanvas){
-        const cv = await window.modernScreenshot.domToCanvas(node, opts);
+        cv = await window.modernScreenshot.domToCanvas(node, opts);
         blob = await new Promise(res=>cv.toBlob(res,'image/png'));
       }
       if(!blob) throw new Error('저장 엔진을 불러오지 못했어요');
@@ -1326,10 +1493,17 @@
     }catch(err){
       alert('PNG 저장 중 오류가 났어요: ' + err.message);
     }finally{
+      if(pl){
+        pl.classList.remove('frame-export-hide','no-ov');
+        if(wasPrev) pl.classList.add('frame-preview');
+      }
       btn.textContent = old;
       btn.disabled = false;
     }
-  };
+  }
+
+  document.getElementById('tbSave').onclick = e=>exportPng(false, e.currentTarget);
+  document.getElementById('tbSaveFrame').onclick = e=>exportPng(true, e.currentTarget);
 
   syncPanelInputs();
   renderCommentEditors();
